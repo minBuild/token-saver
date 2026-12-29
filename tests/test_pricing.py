@@ -3,6 +3,7 @@ import pytest
 from token_saver.policy import Policy
 from token_saver.pricing import (
     PRICES,
+    Price,
     UnknownModelError,
     estimate_cost,
     estimate_tokens,
@@ -21,6 +22,13 @@ def test_cost_is_list_price_times_tokens():
     assert estimate_cost("claude-opus-5-5", 1_000_000, 0) == pytest.approx(4.00)
     assert estimate_cost("claude-opus-5-5", 0, 1_000_000) == pytest.approx(20.00)
     assert estimate_cost("claude-haiku-5-5", 2_000, 800) == pytest.approx(0.0002 + 0.0004)
+
+
+def test_the_current_models_have_the_official_list_prices():
+    # https://platform.claude.com/docs/en/about-claude/pricing, read on PRICES_AS_OF.
+    assert price_for("claude-fable-5-2") == Price(8.00, 40.00)
+    assert price_for("claude-opus-5-6") == Price(4.00, 20.00)
+    assert price_for("claude-sonnet-5-6") == Price(2.00, 10.00)
 
 
 def test_the_ladder_gets_cheaper_as_it_goes_down():
