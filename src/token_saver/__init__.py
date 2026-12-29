@@ -1,4 +1,7 @@
-"""token-saver: pick the cheapest Claude model and effort level for each prompt.
+"""token-saver: compare what a model-routing policy should save with what it really saved.
+
+The package holds the policy, the estimate and the router; ``bench/measure.py`` in the repository
+runs the comparison.
 
 >>> from token_saver import route
 >>> decision = route(

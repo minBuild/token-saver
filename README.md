@@ -4,51 +4,103 @@
 ![python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![license](https://img.shields.io/badge/license-MIT-green)
 
-Route every prompt to the cheapest Claude model and effort level that can handle it.
-A single call to [Jev](https://docs.typesafe.ai), TypeSafe's System One decision model, judges
-the prompt in a few hundred milliseconds for a fraction of a cent; Claude then does the work at
-the right size. An open decision model on your own machine can take Jev's place, with no key and no
-prompt leaving the machine ([fully local](#fully-local)).
+token-saver compares what a model-routing policy is estimated to save with what it saves when the
+prompts are really answered. It prices a policy before anything is run, then runs it on Claude next to
+plain policies that send everything to one model, and has the answers compared blind.
 
 [한국어 README](README.ko.md)
 
-```text
-$ token-saver route "Design a rate limiter for a public API across 12 regions and compare token bucket vs sliding window"
-claude-opus-5-6 @ xhigh  (tier: hard)
-  task        analysis  (confidence 0.37)
-  difficulty  2.70 -> level 3  (confidence 0.75)
-  reasoning   0.80   sensitive 0.05
-  source      heuristic  0 ms
-  why         difficulty 2.70 rounds to level 3 -> hard
-              task type analysis confidence 0.37 < 0.5 -> floors and ceilings skipped
+## What the comparison has shown so far
 
-$ token-saver route "이 문장을 영어로 번역해줘: 회의는 목요일 오후 3시로 변경되었습니다."
-claude-sonnet-5-6 @ high  (tier: simple)
-  ...
+Every policy was compared with sending everything to Opus 5.6 at xhigh effort. The prompts were one-shot
+requests, and the savings are list-price equivalents.
+
+| policy | 50 prompts: estimated | 50 prompts: measured | 29 new prompts: estimated | 29 new prompts: measured | clearly worse answers |
+|---|---|---|---|---|---|
+| route by difficulty, up to Opus 5.6 | 36.4% | **6.2%** | 32.1% | **3.4%** | 1 of 50, 1 of 29 |
+| everything on Sonnet 5.6, high | 50.0% | **54.4%** | 50.0% | **55.3%** | 5 of 50, 3 of 29 |
+| cheaper ladder: Sonnet 5.6 for all but the easiest and the hardest | | not run | 51.1% | **34.7%** | 3 of 29 |
+
+The estimates assume 800 output tokens for every answer. An answer is "clearly worse" when a blind judge,
+Opus 5.6, preferred the Opus answer in both orders.
+
+- Routing by difficulty saved 6.2% and 3.4%. The middle model alone saved about 55% both times. Its
+  clearly worse answers were to five expert prompts in the first run, and to two expert prompts and one
+  hard one in the second.
+- The cheaper ladder failed the test written before its run. The test allowed one clearly worse answer
+  outside the expert tier. There were two with Opus as the judge, and one with Sonnet as a second judge.
+- With the answer lengths measured in the first run, the default ladder is estimated to cost 45% more than
+  everything on Opus 5.6, because it sends expert prompts to Fable 5.2. That assumes answers as long as
+  Opus's; the ladder has not been run.
+- An earlier version of this page gave 49%. That was an estimate, for the offline heuristic on an older
+  ladder. The first ladder that was really run saved 6.2%.
+
+The [detailed results](#results-in-detail) have the intervals, the results by difficulty and the limits.
+
+## What it is for
+
+- **Estimate a policy before spending anything.** `token-saver bench` prices any policy file on labelled
+  prompts against a one-model baseline, with one answer length for every prompt or one per tier.
+- **Check the estimate against a real run.** `bench/measure.py` gets the answers from Claude and has each
+  one compared with the baseline's answer, blind and in both orders.
+- **Keep the plain policies in the comparison.** "Everything on one model" is a policy like any other: it
+  gets the same estimate, the same measured saving with a 95% interval, and the same count of worse
+  answers, in the same table.
+
+### Compare your own policy
+
+```bash
+git clone https://github.com/minBuild/token-saver.git && cd token-saver
+pip install -e .
+
+# 1. Estimate. No call to Claude.
+token-saver bench --policy my-policy.yaml --classifier heuristic
+
+# 2. Plan the run. The first plain policy is the baseline.
+python bench/measure.py plan runs/mine \
+  --plain opus=claude-opus-5-6@xhigh --plain sonnet=claude-sonnet-5-6@high \
+  --ladder mine=my-policy.yaml --classifier heuristic
+
+# 3. Measure. This calls Claude through the claude command line.
+python bench/measure.py run runs/mine
+python bench/measure.py judge runs/mine
+
+# 4. Estimated and measured, side by side.
+python bench/measure.py report runs/mine
 ```
 
-## Why
+`plan` prints how many calls the run needs. `run` and `judge` use whatever login Claude Code has: on a
+subscription they use up its limits, and with an API key they cost money. They stop at the first failed
+call, and starting them again continues where they stopped.
 
-An integration that uses one model and one effort for everything handles "hi" the same way as
-"design a multi-region payments system". Effort is now a first-class
-API knob (`output_config.effort`, `low` to `max`) on every current model, which means the
-cheapest adequate configuration is a two-dimensional choice: which model, and how hard it
-should think.
+The numbers of the two runs above are in [`bench/results`](bench/results), without the text of the answers,
+so the table can be recomputed without calling Claude:
 
-How much that choice saves depends on the prompts. When the 50 benchmark prompts were answered for
-real, routing them cost 6.2% less than sending everything to Opus 5.6, while sending everything to
-Sonnet 5.6 cost 54.4% less and clearly lost only on the hardest prompts
-([measured](#measured-what-did-it-save)). On 29 new prompts the figures were 3.4% and 55.3%.
+```bash
+python bench/measure.py report bench/results/measured-2026-12-29
+python bench/measure.py report bench/results/measured-2026-12-29-new
+```
 
-Deciding that with an LLM classifier costs a full model call per prompt. Jev is built for this
-kind of decision: instead of generating text it answers typed questions (a choice with a
+Those runs were made with earlier scripts. `measure.py` is a cleaned-up rewrite, and its report reproduces
+their figures from the recorded numbers. Its `run` and `judge` commands have been tested against a
+stand-in for Claude, not yet with real calls.
+
+## How a policy decides
+
+A policy is the thing under test. It picks one of several model and effort pairs for a prompt. Effort is a
+first-class API knob (`output_config.effort`, `low` to `max`) on every current model, so the choice has two
+dimensions: which model, and how hard it should think.
+
+The bundled policies start from a judgement of the prompt. Making it with an LLM classifier costs a full
+model call per prompt. [Jev](https://docs.typesafe.ai), TypeSafe's System One decision model, is built for
+this kind of decision: instead of generating text it answers typed questions (a choice with a
 probability per option, a score on described levels, a yes/no probability) in one request.
 In LiteLLM's auto-router benchmark it classified prompts 5x faster than Haiku 4.5 at 4% of the
 cost, with higher agreement with the labels ([vendor-run benchmark](https://docs.litellm.ai/blog/jev-auto-router-benchmark),
 80 prompts, so read it as an indication rather than a result). Jev bills $0.042 per million
 input tokens; a classification of a typical prompt costs well under a thousandth of a cent.
-
-## How it works
+An open decision model on your own machine can take Jev's place, with no key and no prompt leaving the
+machine ([fully local](#fully-local)).
 
 ```mermaid
 flowchart LR
@@ -85,8 +137,8 @@ pick up or down and each one that fires leaves a reason on the decision.
 Rules, in the order they apply:
 
 1. **Low confidence escalates.** If Jev's confidence in the difficulty is below 0.35, go one tier
-   up. A wrong cheap answer costs more than a slightly dearer right one. On prompts typed inside a
-   coding session this rule fires too often; see Limitations.
+   up. The rule assumes that a wrong cheap answer costs more than a slightly dearer right one. On
+   prompts typed inside a coding session it fires too often; see Limitations.
 2. **Deep reasoning has a floor.** If the probability that the prompt needs several steps of
    thought is above 0.7, never go below `hard`.
 3. **Task types have floors and ceilings**, applied only when the task-type confidence is at least
@@ -101,7 +153,22 @@ Copy it, edit it, pass it with `--policy` or `Policy.load()`. A typo in the file
 the decision records that a fallback happened. `route` and `run` print the reason, and `bench`
 counts the fallbacks and warns about them. `--strict` turns a fallback into an error instead.
 
-## Quick start
+## Try a policy on one prompt
+
+```text
+$ token-saver route "Design a rate limiter for a public API across 12 regions and compare token bucket vs sliding window"
+claude-opus-5-6 @ xhigh  (tier: hard)
+  task        analysis  (confidence 0.37)
+  difficulty  2.70 -> level 3  (confidence 0.75)
+  reasoning   0.80   sensitive 0.05
+  source      heuristic  0 ms
+  why         difficulty 2.70 rounds to level 3 -> hard
+              task type analysis confidence 0.37 < 0.5 -> floors and ceilings skipped
+
+$ token-saver route "이 문장을 영어로 번역해줘: 회의는 목요일 오후 3시로 변경되었습니다."
+claude-sonnet-5-6 @ high  (tier: simple)
+  ...
+```
 
 ```bash
 pip install git+https://github.com/minBuild/token-saver.git
@@ -173,7 +240,7 @@ default (adaptive), and opts into server-side fallbacks on the models that suppo
 safety refusal is retried on a substitute model inside the same call. `result.model` tells you
 who actually answered.
 
-## Benchmark
+## Results in detail
 
 [`bench/prompts.jsonl`](bench/prompts.jsonl) holds 50 labelled prompts, ten per tier: 32 in
 English and 18 in Korean. The labels are the author's own judgement and nobody else has checked
@@ -190,7 +257,7 @@ token-saver bench --classifier heuristic --output-tokens measured-2026-12-29    
 
 ### Measured: does it pick the labelled tier?
 
-The heuristic is the offline fallback, not the product. Clef-flash is an open decision model that
+The heuristic is only the offline fallback. Clef-flash is an open decision model that
 answers the same System One questions as Jev; it ran locally in Ollama on an RTX 4070 with 12 GB
 ([heuristic report](bench/results/heuristic.md), [clef-flash report](bench/results/clef-flash.md),
 [raw clef-flash answers](bench/fixtures/clef-flash.json)).
@@ -211,7 +278,7 @@ sign-ups in late September 2026 and this repository was built without a key.
 
 Another 30 prompts, six per tier and 11 of them Korean, were classified the same way on 29 December
 2026. Nothing had been tuned on them. A model (Claude Opus 5.6) wrote both the prompts and the labels and
-no person has checked them, so the two sets are kept apart. They are not in this repository.
+no person has checked them, so the two sets are kept apart. The new prompts are not in this repository.
 
 | exact tier match (95% interval) | heuristic | clef-flash, local |
 |---|---|---|
@@ -248,12 +315,12 @@ answer; "worse" means both preferred Opus; "split" means only one did.
 | hard | $0.86 | 1% | 41% | 9 / 1 / 0 | 1 worse, 9 sent to Opus |
 | expert | $2.43 | 0% | 60% | 4 / 1 / 5 | 10 sent to Opus |
 
-- With this ladder, routing hardly saves anything. Hard and expert prompts made up 80% of the Opus bill,
+- With this ladder, routing saved hardly anything. Hard and expert prompts made up 80% of the Opus bill,
   and 19 of those 20 still went to Opus. The easy prompts it moved were cheap to begin with.
 - One middle model for everything saved far more. It clearly lost on 5 of the 10 expert prompts and on
   none of the other 40.
-- So for one-shot requests a middle model is a sensible default, and what routing can add is sending only
-  the hardest requests up. A ladder built to do that did not pass its test on new prompts
+- So on one-shot requests the middle model is the policy to beat. A ladder that sends only the hardest
+  requests up would have to show that it does; the one tried so far did not pass its test on new prompts
   ([below](#measured-a-cheaper-ladder-on-new-prompts)).
 
 Limits: one run of answers that vary from run to run; a model as the judge, and Opus judging Opus; "worse"
@@ -322,8 +389,9 @@ prompt goes to its labelled tier, and a negative saving means it costs more.
   34.7% measured; 800 tokens each gave 32.1% and 51.1%.
 
 An earlier version of this page gave 49% as the result. That was the heuristic on the previous ladder,
-which is still available as `--policy claude-5-5`. There, perfect routing saves 9.1% and clef-flash 6.3%
-against everything on `claude-opus-5-5`, both at 800 tokens each.
+which is still available as `--policy claude-5-5`. It was an estimate and that ladder was never run; the
+first ladder that was run saved 6.2%. For the old ladder, the estimates against everything on
+`claude-opus-5-5` are 9.1% with perfect routing and 6.3% with clef-flash, both at 800 tokens each.
 
 What the estimate does and does not cover: it multiplies list prices (dated in
 [`pricing.py`](src/token_saver/pricing.py)) by a rough input token count and the assumed output
@@ -386,7 +454,7 @@ orders requests exactly by cost; 0 means it says nothing about cost.
   guard.
 - The cheapest tier that *can* answer is not always the cheapest *per completed task*: a newer
   model at low effort sometimes beats a smaller one at high effort, and a cheap answer that needs
-  a retry is not cheap. Measure with `run` on your own traffic before trusting the estimate.
+  a retry is not cheap. Compare policies on your own prompts before trusting an estimate.
 - Prices, model ids and effort semantics change. The price table is dated and the policy is yours
   to edit.
 
@@ -395,7 +463,8 @@ orders requests exactly by cost; 0 means it says nothing about cost.
 ```bash
 python -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"
-ruff check src tests && ruff format --check src tests && mypy && pytest
+ruff check src tests bench && ruff format --check src tests bench
+mypy && mypy bench/measure.py && pytest
 ```
 
 ```text
@@ -409,13 +478,17 @@ src/token_saver/
   pricing.py          list prices and the cost estimate
   executor.py         run the decision on Claude
   bench.py, cli.py
+bench/measure.py      run policies side by side: plan, run, judge, report
+bench/policies/       the two ladders that were measured
 bench/prompts.jsonl   50 labelled prompts
 bench/fixtures/       recorded decision-model answers, for replay
-tests/                140 tests, all offline
+bench/results/        bench reports, and the numbers of the measured runs
+tests/                155 tests, all offline
 ```
 
 ## Roadmap
 
+- Run the default ladder, and a real `measure.py` run from start to finish
 - Record Jev results and tune the thresholds per decision model
 - Check the low-confidence rule on session prompts typed after 29 December 2026
 - Test a cheaper ladder on more prompts, with labels checked by a person

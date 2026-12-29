@@ -1,4 +1,4 @@
-"""The ``token-saver`` command line: route, run on Claude, benchmark, and show the policy."""
+"""The ``token-saver`` command line: estimate a policy, show it, and try it on a prompt."""
 
 from __future__ import annotations
 
@@ -39,7 +39,8 @@ POLICY_HELP = f"routing policy YAML, or a built-in one: {', '.join(BUILTIN_POLIC
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="token-saver",
-        description="Pick the cheapest Claude model and effort level that can handle a prompt.",
+        description="Estimate what a Claude model-routing policy would save (bench), show it "
+        "(policy) and try it on a prompt (route, run). A saving is an estimate until measured.",
     )
     parser.add_argument("--version", action="version", version=f"token-saver {__version__}")
     parser.add_argument("-v", "--verbose", action="store_true", help="log classifier fallbacks")
@@ -96,7 +97,9 @@ def build_parser() -> argparse.ArgumentParser:
         help="do not let the API retry a refused request on a substitute model",
     )
 
-    bench = subparsers.add_parser("bench", parents=[common], help="score a labelled prompt set")
+    bench = subparsers.add_parser(
+        "bench", parents=[common], help="estimate a policy on a labelled prompt set"
+    )
     bench.add_argument("--dataset", type=Path, default=DEFAULT_DATASET, help="JSON Lines file")
     bench.add_argument("--baseline-model", default=DEFAULT_BASELINE_MODEL)
     bench.add_argument("--baseline-effort", choices=EFFORTS, default=DEFAULT_BASELINE_EFFORT)

@@ -4,50 +4,98 @@
 ![python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![license](https://img.shields.io/badge/license-MIT-green)
 
-프롬프트마다 **그 일을 감당할 수 있는 가장 싼 Claude 모델과 effort 수준**을 골라 줍니다.
-판단은 TypeSafe의 System One 결정 모델인 [Jev](https://docs.typesafe.ai)가 한 번의 호출로
-수백 밀리초 안에, 1센트의 수백분의 1 비용으로 내리고, 실제 작업은 Claude가 알맞은 크기로 합니다.
-Jev 대신 내 컴퓨터에서 도는 공개 결정 모델을 쓸 수도 있습니다. 키가 필요 없고 프롬프트가 밖으로 나가지
-않습니다([완전히 로컬로](#완전히-로컬로)).
+token-saver는 모델 라우팅 정책이 **아낄 것이라고 추정한 값**과, 실제로 답을 받아 **잰 값**을 견주는 측정
+도구입니다. 실행하기 전에 정책의 비용을 추정하고, 모든 요청을 한 모델로 보내는 단순한 정책과 나란히
+Claude에서 실행해, 비용을 재고 어느 모델의 답인지 모르게 품질을 비교합니다.
 
 [English README](README.md)
 
-```text
-$ token-saver route "Design a rate limiter for a public API across 12 regions and compare token bucket vs sliding window"
-claude-opus-5-6 @ xhigh  (tier: hard)
-  task        analysis  (confidence 0.37)
-  difficulty  2.70 -> level 3  (confidence 0.75)
-  reasoning   0.80   sensitive 0.05
-  source      heuristic  0 ms
-  why         difficulty 2.70 rounds to level 3 -> hard
-              task type analysis confidence 0.37 < 0.5 -> floors and ceilings skipped
+## 지금까지 재 본 결과
 
-$ token-saver route "이 문장을 영어로 번역해줘: 회의는 목요일 오후 3시로 변경되었습니다."
-claude-sonnet-5-6 @ high  (tier: simple)
-  ...
+모든 정책을 "전부 Opus 5.6 xhigh로 보내기"와 비교했습니다. 문장은 한 번 묻고 끝나는 요청이고, 절감은 정가로
+환산한 값입니다.
+
+| 정책 | 문장 50개: 추정 | 문장 50개: 실측 | 새 문장 29개: 추정 | 새 문장 29개: 실측 | 분명히 나빠진 답 |
+|---|---|---|---|---|---|
+| 난이도로 라우팅, 최고 Opus 5.6 | 36.4% | **6.2%** | 32.1% | **3.4%** | 50개 중 1, 29개 중 1 |
+| 전부 Sonnet 5.6 high | 50.0% | **54.4%** | 50.0% | **55.3%** | 50개 중 5, 29개 중 3 |
+| 싼 사다리: 가장 쉬운 것과 어려운 것만 빼고 Sonnet 5.6 | | 실행 안 함 | 51.1% | **34.7%** | 29개 중 3 |
+
+추정은 모든 답을 출력 800토큰으로 잡은 값입니다. "분명히 나빠진 답"은 어느 모델의 답인지 모르는 판정
+모델(Opus 5.6)이 순서를 바꿔 두 번 물어도 모두 Opus의 답을 고른 경우입니다.
+
+- 난이도 라우팅은 6.2%와 3.4%를 아꼈습니다. 중간 모델 하나로 전부 처리하면 두 번 다 약 55%를 아꼈습니다.
+  중간 모델의 답이 분명히 나빠진 것은 첫 실행에서 expert 5개, 두 번째 실행에서 expert 2개와 hard 1개입니다.
+- 싼 사다리는 실행 전에 적어 둔 시험을 통과하지 못했습니다. expert가 아닌 문장에서 분명히 나빠진 답을 1개까지
+  허용했는데, Opus의 판정으로 2개였습니다. 두 번째 판정 모델인 Sonnet의 판정으로는 1개였습니다.
+- 첫 실행에서 잰 답 길이로 계산하면, 기본 사다리는 전부 Opus 5.6으로 보내는 것보다 45% 비쌀 것으로
+  추정됩니다. expert를 Fable 5.2로 보내기 때문입니다. Fable의 답이 Opus만큼 길다고 본 값이고, 이 사다리는
+  아직 실행하지 않았습니다.
+- 이 페이지의 이전 버전에는 49%라고 적혀 있었습니다. 더 오래된 사다리와 오프라인 휴리스틱으로 낸 추정이었고,
+  처음으로 실제 실행한 사다리의 절감은 6.2%였습니다.
+
+구간, 난이도별 결과, 한계는 [자세한 결과](#자세한-결과)에 있습니다.
+
+## 어디에 쓰나
+
+- **돈을 쓰기 전에 정책을 추정합니다.** `token-saver bench`는 라벨이 붙은 문장으로 어떤 정책 파일이든 비용을
+  계산해 한 모델만 쓰는 기준선과 비교합니다. 답 길이는 모두 같게도, 티어마다 다르게도 넣을 수 있습니다.
+- **추정을 실제 실행과 견줍니다.** `bench/measure.py`는 Claude에서 답을 받고, 각 답을 기준선의 답과 비교하게
+  합니다. 어느 모델의 답인지 알리지 않고, 순서를 바꿔 두 번 묻습니다.
+- **단순한 정책도 똑같이 비교합니다.** "전부 한 모델로"도 하나의 정책입니다. 같은 표에서 추정 절감, 95% 구간이
+  붙은 실측 절감, 나빠진 답의 수를 똑같이 받습니다.
+
+### 내 정책 비교하기
+
+```bash
+git clone https://github.com/minBuild/token-saver.git && cd token-saver
+pip install -e .
+
+# 1. 추정. Claude를 부르지 않습니다.
+token-saver bench --policy my-policy.yaml --classifier heuristic
+
+# 2. 실행 계획. 첫 번째 --plain 정책이 기준선입니다.
+python bench/measure.py plan runs/mine \
+  --plain opus=claude-opus-5-6@xhigh --plain sonnet=claude-sonnet-5-6@high \
+  --ladder mine=my-policy.yaml --classifier heuristic
+
+# 3. 실측. claude 명령으로 Claude를 부릅니다.
+python bench/measure.py run runs/mine
+python bench/measure.py judge runs/mine
+
+# 4. 추정과 실측을 나란히 봅니다.
+python bench/measure.py report runs/mine
 ```
 
-## 왜 만들었나
+`plan`은 호출이 몇 번 필요한지 알려 줍니다. `run`과 `judge`는 Claude Code에 로그인된 계정을 씁니다. 구독이면
+사용 한도가 줄고, API 키면 돈이 듭니다. 호출이 하나라도 실패하면 멈추고, 다시 실행하면 멈춘 곳부터 이어 갑니다.
 
-모델 하나, effort 하나를 모든 요청에 쓰면 "안녕"도 "멀티 리전 결제 시스템 설계"도 똑같이
-처리됩니다. 이제 effort는 모든 현행 모델에서 API 파라미터
-(`output_config.effort`, `low`부터 `max`까지)로 열려 있으니, "충분히 싼 설정"은 모델과 사고
-깊이라는 두 축의 선택이 되었습니다.
+위 두 실행의 숫자는 답의 글을 뺀 채로 [`bench/results`](bench/results)에 있어서, Claude를 부르지 않고도 표를 다시
+계산할 수 있습니다.
 
-그 선택으로 얼마나 아끼는지는 프롬프트에 달려 있습니다. 벤치마크 문장 50개에 실제로 답을 받아 보니,
-라우팅은 전부 Opus 5.6으로 보낼 때보다 6.2% 쌌습니다. 전부 Sonnet 5.6으로 보내면 54.4% 쌌고, 가장 어려운
-문장에서만 답이 분명히 뒤졌습니다([실측](#실측-실제로-얼마나-아꼈는가)). 새 문장 29개에서는 3.4%와
-55.3%였습니다.
+```bash
+python bench/measure.py report bench/results/measured-2026-12-29
+python bench/measure.py report bench/results/measured-2026-12-29-new
+```
 
-이 선택을 LLM 분류기로 하면 프롬프트마다 모델 호출이 한 번 더 듭니다. Jev는 이런 결정을 위해
-만들어진 모델입니다. 텍스트를 생성하지 않고 타입이 정해진 질문에 답합니다. 보기별 확률이 있는
-선택(choice), 설명된 단계에 대한 점수(score), 예/아니오 확률(noul)을 한 요청에서 돌려줍니다.
+두 실행은 이전 스크립트로 했습니다. `measure.py`는 그것을 정리해 다시 쓴 것이고, 기록된 숫자에서 같은 결과를
+냅니다. `run`과 `judge`는 Claude를 흉내 낸 대역으로만 시험했고, 실제 호출로는 아직 돌려 보지 않았습니다.
+
+## 정책이 결정하는 방식
+
+정책은 시험할 대상입니다. 프롬프트마다 모델과 effort의 짝을 하나 고릅니다. effort는 모든 현행 모델에서 API
+파라미터(`output_config.effort`, `low`부터 `max`까지)이므로, 어느 모델을 쓸지와 얼마나 깊이 생각하게 할지를 함께
+고릅니다.
+
+내장 정책은 프롬프트를 판단하는 데서 시작합니다. 판단을 LLM 분류기로 하면 프롬프트마다 모델 호출이 한 번 더
+듭니다. TypeSafe의 System One 결정 모델인 [Jev](https://docs.typesafe.ai)는 이런 결정을 위해 만들어졌습니다.
+텍스트를 생성하지 않고 타입이 정해진 질문에 답합니다. 보기별 확률이 있는 선택(choice), 설명된 단계에 대한 점수(score), 예/아니오 확률(noul)을 한 요청에서 돌려줍니다.
 LiteLLM의 auto-router 벤치마크에서는 Haiku 4.5 분류기보다 5배 빠르고 비용은 4%, 라벨 일치율은
 더 높았습니다([벤더 측 벤치마크](https://docs.litellm.ai/blog/jev-auto-router-benchmark),
 프롬프트 80개이므로 참고 수준). 요금은 입력 100만 토큰당 $0.042이고, 보통 길이의 프롬프트 한
 번 분류에 0.001센트가 채 안 듭니다.
-
-## 동작 방식
+Jev 대신 내 컴퓨터에서 도는 공개 결정 모델을 쓸 수도 있습니다. 키가 필요 없고 프롬프트가 밖으로 나가지
+않습니다([완전히 로컬로](#완전히-로컬로)).
 
 ```mermaid
 flowchart LR
@@ -84,7 +132,8 @@ flowchart LR
 규칙은 이 순서로 적용됩니다.
 
 1. **확신이 낮으면 올립니다.** 난이도 confidence가 0.35 미만이면 한 티어 위로. 싸게 틀리는 것이
-   조금 비싸게 맞는 것보다 비쌉니다. 코딩 세션 중간의 프롬프트에서는 너무 자주 발동합니다(한계 참고).
+   조금 비싸게 맞는 것보다 손해라고 보는 규칙입니다. 코딩 세션 중간의 프롬프트에서는 너무 자주 발동합니다
+   (한계 참고).
 2. **깊은 추론에는 바닥이 있습니다.** 여러 단계의 사고가 필요할 확률이 0.7을 넘으면 `hard`
    아래로는 내려가지 않습니다.
 3. **작업 유형별 바닥과 천장**은 작업 유형 confidence가 0.5 이상일 때만 적용됩니다. coding은
@@ -99,7 +148,22 @@ flowchart LR
 폴백이 일어났다는 사실이 기록됩니다. `route`와 `run`은 이유를 출력하고, `bench`는 폴백 횟수를 세어
 경고합니다. `--strict`를 주면 대신 오류를 냅니다.
 
-## 빠른 시작
+## 문장 하나로 정책 써 보기
+
+```text
+$ token-saver route "Design a rate limiter for a public API across 12 regions and compare token bucket vs sliding window"
+claude-opus-5-6 @ xhigh  (tier: hard)
+  task        analysis  (confidence 0.37)
+  difficulty  2.70 -> level 3  (confidence 0.75)
+  reasoning   0.80   sensitive 0.05
+  source      heuristic  0 ms
+  why         difficulty 2.70 rounds to level 3 -> hard
+              task type analysis confidence 0.37 < 0.5 -> floors and ceilings skipped
+
+$ token-saver route "이 문장을 영어로 번역해줘: 회의는 목요일 오후 3시로 변경되었습니다."
+claude-sonnet-5-6 @ high  (tier: simple)
+  ...
+```
 
 ```bash
 pip install git+https://github.com/minBuild/token-saver.git
@@ -170,7 +234,7 @@ result.model, result.input_tokens, result.output_tokens, result.cost_usd
 (adaptive)으로 두며, 지원 모델에서는 서버 측 fallback을 켜서 안전 거절이 나면 같은 호출 안에서
 대체 모델로 재시도합니다. 실제로 답한 모델은 `result.model`로 알 수 있습니다.
 
-## 벤치마크
+## 자세한 결과
 
 [`bench/prompts.jsonl`](bench/prompts.jsonl)에는 라벨링된 프롬프트 50개가 티어별 10개씩 있습니다.
 영어가 32개, 한국어가 18개입니다. 라벨은 만든 사람이 직접 붙였고 다른 사람이 확인하지 않았습니다.
@@ -187,7 +251,7 @@ token-saver bench --classifier heuristic --output-tokens measured-2026-12-29    
 
 ### 실측: 라벨과 같은 티어를 고르는가
 
-휴리스틱은 제품이 아니라 오프라인 폴백입니다. Clef-flash는 Jev와 같은 System One 질문에 답하는 공개
+휴리스틱은 오프라인 폴백일 뿐입니다. Clef-flash는 Jev와 같은 System One 질문에 답하는 공개
 결정 모델이고, RTX 4070 12GB에서 Ollama로 로컬 실행했습니다
 ([휴리스틱 리포트](bench/results/heuristic.md), [clef-flash 리포트](bench/results/clef-flash.md),
 [clef-flash 원답](bench/fixtures/clef-flash.json)).
@@ -244,12 +308,12 @@ moderate는 Sonnet 5.6 xhigh, hard와 expert는 Opus 5.6 xhigh입니다. 구독 
 | hard | $0.86 | 1% | 41% | 9 / 1 / 0 | 나쁨 1, Opus로 보냄 9 |
 | expert | $2.43 | 0% | 60% | 4 / 1 / 5 | Opus로 보냄 10 |
 
-- 이 사다리로는 라우팅이 거의 아끼지 못합니다. Opus 비용의 80%가 hard와 expert에서 나왔는데, 그 20개 중
+- 이 사다리로는 라우팅이 거의 아끼지 못했습니다. Opus 비용의 80%가 hard와 expert에서 나왔는데, 그 20개 중
   19개를 그대로 Opus로 보냈습니다. 싼 모델로 옮긴 쉬운 문장은 원래 비용이 적었습니다.
 - 중간 모델 하나로 전부 처리하는 쪽이 훨씬 많이 아꼈습니다. expert 10개 중 5개에서 분명히 뒤졌고, 나머지
   40개에서는 분명히 뒤진 것이 없었습니다.
-- 그래서 한 번 묻고 끝나는 요청에는 중간 모델이 무난한 기본값이고, 라우팅이 보탤 수 있는 것은 가장 어려운
-  요청만 위로 보내는 일입니다. 그렇게 만든 사다리는 새 문장 시험을 통과하지 못했습니다
+- 그래서 한 번 묻고 끝나는 요청에서는 중간 모델 하나가 넘어야 할 기준입니다. 가장 어려운 요청만 위로 보내는
+  사다리가 더 나은지는 재 봐야 하고, 지금까지 만든 것은 새 문장 시험을 통과하지 못했습니다
   ([아래](#실측-새-문장으로-시험한-싼-사다리)).
 
 한계: 답은 부를 때마다 달라지는데 한 번씩만 받았습니다. 판정도 모델이 했고, Opus가 Opus의 답을
@@ -314,9 +378,10 @@ Sonnet의 판정으로는 1개였습니다. 전부 Sonnet으로 보내는 것보
   29개에서는 첫 사다리 2.9%, 싼 사다리 29.8%로 추정했고 실측은 3.4%와 34.7%였습니다. 모두 800토큰으로
   잡으면 32.1%와 51.1%입니다.
 
-이 페이지의 이전 버전은 49%를 결과로 적었습니다. 이전 사다리에서 휴리스틱이 낸 값입니다. 그 사다리는
-`--policy claude-5-5`로 계속 쓸 수 있고, 전부 `claude-opus-5-5`로 보낼 때와 비교하면 완벽한 라우팅은
-9.1%, clef-flash는 6.3%를 줄입니다. 둘 다 모두 800토큰으로 잡은 추정입니다.
+이 페이지의 이전 버전은 49%를 결과로 적었습니다. 이전 사다리에서 휴리스틱이 낸 추정이고 실행한 적은
+없습니다. 처음으로 실행한 사다리의 실측은 6.2%였습니다. 이전 사다리는 `--policy claude-5-5`로 계속 쓸 수
+있습니다. 전부 `claude-opus-5-5`로 보낼 때와 비교한 추정은 완벽한 라우팅 9.1%, clef-flash 6.3%이고, 둘 다
+모든 답을 800토큰으로 잡은 값입니다.
 
 추정이 다루는 것과 다루지 않는 것: [`pricing.py`](src/token_saver/pricing.py)에 날짜와 함께
 적힌 정가에, 대략적인 입력 토큰 수와 가정한 출력 토큰 수를 곱합니다. 캐시된 토큰은 입력 가격으로
@@ -373,7 +438,7 @@ Sonnet의 판정으로는 1개였습니다. 전부 Sonnet으로 보내는 것보
   라우팅하지 말거나 로컬 모델로 분류하세요. `sensitive` 플래그는 로깅용 힌트이지 방어막이 아닙니다.
 - 답할 수 *있는* 가장 싼 티어가 *완료된 작업당* 가장 싼 것은 아닙니다. 더 새로운 모델의 낮은
   effort가 더 작은 모델의 높은 effort보다 나을 때가 있고, 재시도가 필요한 싼 답은 싸지 않습니다.
-  추정을 믿기 전에 `run`으로 실제 트래픽에서 측정하세요.
+  추정을 믿기 전에 내 문장으로 정책들을 비교하세요.
 - 가격, 모델 ID, effort의 의미는 바뀝니다. 가격표에는 날짜가 있고 정책은 직접 고치는 것입니다.
 
 ## 개발
@@ -381,7 +446,8 @@ Sonnet의 판정으로는 1개였습니다. 전부 Sonnet으로 보내는 것보
 ```bash
 python -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"
-ruff check src tests && ruff format --check src tests && mypy && pytest
+ruff check src tests bench && ruff format --check src tests bench
+mypy && mypy bench/measure.py && pytest
 ```
 
 ```text
@@ -395,13 +461,17 @@ src/token_saver/
   pricing.py          정가표와 비용 추정
   executor.py         Decision대로 Claude 실행
   bench.py, cli.py
+bench/measure.py      정책을 나란히 실행: plan, run, judge, report
+bench/policies/       실제로 실행한 사다리 두 개
 bench/prompts.jsonl   라벨링된 프롬프트 50개
 bench/fixtures/       재생용으로 기록한 결정 모델의 답
-tests/                테스트 140개, 전부 오프라인
+bench/results/        bench 리포트와 실제 실행의 숫자
+tests/                테스트 155개, 전부 오프라인
 ```
 
 ## 로드맵
 
+- 기본 사다리 실행, 그리고 `measure.py`로 처음부터 끝까지 실제 실행
 - Jev 결과 기록과 결정 모델별 임계값 튜닝
 - 2026년 12월 29일 이후에 입력한 세션 프롬프트로 낮은 확신 규칙 확인
 - 사람이 라벨을 확인한 더 많은 문장으로 싼 사다리 다시 시험
