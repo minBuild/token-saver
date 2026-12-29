@@ -97,6 +97,30 @@ def test_bench_shows_fallbacks_when_the_server_does_not_answer(tmp_path, capsys)
     assert "clef-flash request failed" in capsys.readouterr().err
 
 
+def test_bench_takes_output_tokens_per_tier(tmp_path, capsys):
+    dataset = tmp_path / "prompts.jsonl"
+    dataset.write_text('{"id": "a", "prompt": "hi", "expected": "trivial"}\n', encoding="utf-8")
+    base = ["bench", "--dataset", str(dataset), *HEURISTIC, "--output-tokens"]
+
+    assert main([*base, "800"]) == 0
+    out = capsys.readouterr().out
+    assert "assumed output     800 tokens per request" in out and "note: every answer" in out
+
+    assert main([*base, "measured-2026-12-29"]) == 0
+    out = capsys.readouterr().out
+    assert "assumed output     measured-2026-12-29 (trivial 111," in out and "note:" not in out
+
+    assert main([*base, "trivial=1,simple=2,moderate=3,hard=4,expert=5"]) == 0
+    out = capsys.readouterr().out
+    assert "per tier (trivial 1, simple 2, moderate 3, hard 4, expert 5)" in out
+
+    assert main([*base, "trivial=1"]) == 1
+    assert "no output tokens given for tier simple" in capsys.readouterr().err
+    with pytest.raises(SystemExit):
+        main([*base, "lots"])
+    assert "'lots' is not a number" in capsys.readouterr().err
+
+
 def test_bench_reports_in_three_formats(tmp_path, capsys):
     dataset = tmp_path / "prompts.jsonl"
     dataset.write_text(

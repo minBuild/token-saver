@@ -12,10 +12,12 @@ Prompts: 50 | Classifier: heuristic x50 | Baseline: everything on claude-opus-5-
 | Classifier spend | $0.000000 |
 | Estimated saving, routed | 51.2% |
 | Estimated saving, perfect routing | 19.2% |
-| Mean classifier latency | 0.3 ms |
+| Mean classifier latency | 0.2 ms |
 | Fallbacks to the heuristic | 0 |
 
 > **Warning:** the 51.2% saving is above the 19.2% of perfect routing: 24 prompts went below their label, and the estimate charges nothing for a worse answer.
+
+> **Note:** every answer is assumed to be 800 tokens long, but measured averages ran from 111 to 11,817 by tier; --output-tokens measured-2026-12-29 uses those.
 
 | expected \ routed | trivial | simple | moderate | hard | expert |
 |---|---|---|---|---|---|

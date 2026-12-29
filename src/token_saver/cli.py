@@ -15,6 +15,7 @@ from token_saver.bench import (
     DEFAULT_BASELINE_EFFORT,
     DEFAULT_BASELINE_MODEL,
     DEFAULT_OUTPUT_TOKENS,
+    OUTPUT_PROFILES,
     load_cases,
     run_bench,
 )
@@ -101,9 +102,12 @@ def build_parser() -> argparse.ArgumentParser:
     bench.add_argument("--baseline-effort", choices=EFFORTS, default=DEFAULT_BASELINE_EFFORT)
     bench.add_argument(
         "--output-tokens",
-        type=int,
+        type=_output_tokens,
         default=DEFAULT_OUTPUT_TOKENS,
-        help="assumed output tokens per request for the cost estimate",
+        metavar="N|TIER=N,...|NAME",
+        help="assumed output tokens for the cost estimate: one number for every prompt, a number "
+        f"per labelled tier, or a measured profile: {', '.join(OUTPUT_PROFILES)} "
+        f"(default: {DEFAULT_OUTPUT_TOKENS})",
     )
     bench.add_argument(
         "--classifier-price",
@@ -215,6 +219,22 @@ def _run(args: argparse.Namespace) -> int:
     print() if streaming else print(result.text)
     print(format_run_footer(result), file=sys.stderr)
     return 1 if result.refused else 0
+
+
+def _output_tokens(text: str) -> int | dict[str, int]:
+    if text in OUTPUT_PROFILES:
+        return OUTPUT_PROFILES[text]
+    try:
+        if "=" not in text:
+            return int(text)
+        return {
+            name.strip(): int(count)
+            for name, count in (part.split("=", 1) for part in text.split(","))
+        }
+    except ValueError:
+        raise argparse.ArgumentTypeError(
+            f"{text!r} is not a number, a TIER=N list or one of: {', '.join(OUTPUT_PROFILES)}"
+        ) from None
 
 
 def _echo(delta: str) -> None:
@@ -335,6 +355,7 @@ def format_report_summary(report: dict[str, Any]) -> str:
         f"routed off label   {report['routed_below']} below, {report['routed_above']} above",
         f"baseline           everything on {report['baseline']['model']} @ "
         f"{report['baseline']['effort']}, ${report['baseline_cost']:.4f}",
+        f"assumed output     {report['output_name']}",
         f"claude spend       ${report['routed_cost']:.4f} estimated, "
         f"${report['perfect_cost']:.4f} with perfect routing",
         f"classifier spend   ${report['classifier_cost']:.6f}",
@@ -344,6 +365,7 @@ def format_report_summary(report: dict[str, Any]) -> str:
         f"fallbacks          {report['fallbacks']}",
     ]
     lines += [f"warning: {note}" for note in report["warnings"]]
+    lines += [f"note: {note}" for note in report["notes"]]
     return "\n".join(lines)
 
 

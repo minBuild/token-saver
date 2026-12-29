@@ -15,6 +15,8 @@ Prompts: 50 | Classifier: clef-flash (recorded) x50 | Baseline: everything on cl
 | Mean classifier latency | 314.3 ms |
 | Fallbacks to the heuristic | 0 |
 
+> **Note:** every answer is assumed to be 800 tokens long, but measured averages ran from 111 to 11,817 by tier; --output-tokens measured-2026-12-29 uses those.
+
 | expected \ routed | trivial | simple | moderate | hard | expert |
 |---|---|---|---|---|---|
 | trivial | 8 | 1 | 1 | 0 | 0 |

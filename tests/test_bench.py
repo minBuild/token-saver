@@ -4,7 +4,14 @@ from pathlib import Path
 import pytest
 
 from tests.helpers import make_signals
-from token_saver.bench import BenchCase, load_cases, run_bench, summarize
+from token_saver.bench import (
+    MEASURED_PROFILE,
+    OUTPUT_PROFILES,
+    BenchCase,
+    load_cases,
+    run_bench,
+    summarize,
+)
 from token_saver.classifiers import ClassifierError, FixtureClassifier
 from token_saver.router import Router
 from token_saver.signals import Signals
@@ -104,6 +111,30 @@ def test_the_perfect_routing_figure_is_printed_and_beating_it_is_flagged():
 
     high = run_bench(cases, Router(ScriptedClassifier({"design": 4.0, "translate": 1.0})))
     assert (high.routed_above, high.warnings) == (1, ())
+
+
+def test_output_tokens_can_differ_by_tier():
+    cases = [BenchCase("s", "translate", "simple"), BenchCase("x", "prove", "expert")]
+    router = Router(ScriptedClassifier({"translate": 1.0, "prove": 4.0}))
+    flat = run_bench(cases, router)
+    (note,) = flat.notes
+    assert "800 tokens long" in note and "from 111 to 11,817 by tier" in note
+    assert f"> **Note:** {note}." in flat.to_markdown()
+    assert flat.to_dict()["notes"] == [note]
+
+    profile = OUTPUT_PROFILES[MEASURED_PROFILE]
+    measured = run_bench(cases, router, output_tokens=profile)
+    assert measured.notes == ()
+    assert measured.output_name.startswith(f"{MEASURED_PROFILE} (trivial 111, simple 255,")
+    simple, expert = measured.rows
+    assert simple.routed_cost == pytest.approx((simple.input_tokens * 2 + 255 * 10) / 1e6)
+    assert expert.routed_cost == pytest.approx((expert.input_tokens * 8 + 11_817 * 40) / 1e6)
+    # The label sets the length, so the baseline answers the same prompts at the same length.
+    assert expert.baseline_cost == pytest.approx((expert.input_tokens * 4 + 11_817 * 20) / 1e6)
+    assert measured.savings < flat.savings  # long expert answers go to the dearest model
+
+    with pytest.raises(ValueError, match="no output tokens given for tier expert"):
+        run_bench(cases, router, output_tokens={k: v for k, v in profile.items() if k != "expert"})
 
 
 def test_replayed_answers_are_reported_under_the_recorded_model_and_cost_nothing():

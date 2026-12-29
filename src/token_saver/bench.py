@@ -5,6 +5,9 @@ name from the policy) and optionally ``lang``. The report compares what the rout
 what a human labelled, and prices the picks against a fixed baseline such as "everything goes to
 Opus". Next to that saving it always prints the saving of perfect routing, where every prompt
 goes to its labelled tier: a classifier can only beat that figure by sending prompts too low.
+
+Costs need an assumed answer length. One number for every prompt is simple and wrong: hard prompts
+get far longer answers, so ``output_tokens`` also takes a number per labelled tier.
 """
 
 from __future__ import annotations
@@ -12,7 +15,7 @@ from __future__ import annotations
 import json
 import statistics
 from collections import Counter
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -25,6 +28,20 @@ from token_saver.signals import Signals
 DEFAULT_BASELINE_MODEL = "claude-opus-5-6"
 DEFAULT_BASELINE_EFFORT: Effort = "xhigh"
 DEFAULT_OUTPUT_TOKENS = 800
+
+MEASURED_PROFILE = "measured-2026-12-29"
+# Average output tokens per labelled tier, thinking included, when claude-opus-5-6 @ xhigh answered
+# the 50 prompts of bench/prompts.jsonl once each (ten per tier) on 2026-12-29. Other models and
+# other prompts will differ.
+OUTPUT_PROFILES: dict[str, dict[str, int]] = {
+    MEASURED_PROFILE: {
+        "trivial": 111,
+        "simple": 255,
+        "moderate": 2_996,
+        "hard": 3_979,
+        "expert": 11_817,
+    },
+}
 
 
 @dataclass(frozen=True)
@@ -102,7 +119,8 @@ class BenchReport:
     policy: Policy
     baseline_model: str
     baseline_effort: Effort
-    output_tokens: int
+    output_tokens: int | dict[str, int]
+    """Assumed output tokens for every prompt, or one number per labelled tier."""
 
     @property
     def size(self) -> int:
@@ -175,6 +193,27 @@ class BenchReport:
         return tuple(notes)
 
     @property
+    def notes(self) -> tuple[str, ...]:
+        """What the estimate assumes that the reader should know."""
+        if isinstance(self.output_tokens, dict):
+            return ()
+        measured = OUTPUT_PROFILES[MEASURED_PROFILE].values()
+        return (
+            f"every answer is assumed to be {self.output_tokens:,} tokens long, but measured "
+            f"averages ran from {min(measured):,} to {max(measured):,} by tier; "
+            f"--output-tokens {MEASURED_PROFILE} uses those",
+        )
+
+    @property
+    def output_name(self) -> str:
+        """The assumed answer length, as shown in reports."""
+        if isinstance(self.output_tokens, int):
+            return f"{self.output_tokens} tokens per request"
+        per_tier = ", ".join(f"{name} {count}" for name, count in self.output_tokens.items())
+        names = [name for name, p in OUTPUT_PROFILES.items() if p == self.output_tokens]
+        return f"{names[0]} ({per_tier})" if names else f"per tier ({per_tier})"
+
+    @property
     def mean_latency_ms(self) -> float | None:
         latencies = [
             row.decision.signals.latency_ms
@@ -214,11 +253,13 @@ class BenchReport:
             "savings": self.savings,
             "perfect_savings": self.perfect_savings,
             "warnings": list(self.warnings),
+            "notes": list(self.notes),
             "mean_latency_ms": self.mean_latency_ms,
             "sources": dict(self.sources),
             "fallbacks": self.fallbacks,
             "baseline": {"model": self.baseline_model, "effort": self.baseline_effort},
             "output_tokens": self.output_tokens,
+            "output_name": self.output_name,
             "rows": [
                 {
                     "id": row.case.id,
@@ -245,7 +286,7 @@ class BenchReport:
         lines = [
             f"Prompts: {self.size} | Classifier: {sources} | "
             f"Baseline: {self.baseline_name} | "
-            f"Assumed output: {self.output_tokens} tokens per request",
+            f"Assumed output: {self.output_name}",
             "",
             "| Metric | Value |",
             "|---|---|",
@@ -265,6 +306,8 @@ class BenchReport:
         ]
         for note in self.warnings:
             lines += [f"> **Warning:** {note}.", ""]
+        for note in self.notes:
+            lines += [f"> **Note:** {note}.", ""]
         names = [tier.name for tier in self.policy.tiers]
         lines.append("| expected \\ routed | " + " | ".join(names) + " |")
         lines.append("|---|" + "---|" * len(names))
@@ -297,19 +340,24 @@ def run_bench(
     *,
     baseline_model: str = DEFAULT_BASELINE_MODEL,
     baseline_effort: Effort = DEFAULT_BASELINE_EFFORT,
-    output_tokens: int = DEFAULT_OUTPUT_TOKENS,
+    output_tokens: int | Mapping[str, int] = DEFAULT_OUTPUT_TOKENS,
     classifier_price: float | None = None,
 ) -> BenchReport:
     """Route every case and price the outcome against sending everything to the baseline.
+
+    ``output_tokens`` is one number for every prompt or a mapping from tier name to a number. The
+    prompt's label picks the number, so every configuration is priced for the same answer length.
 
     ``classifier_price`` is USD per million input tokens for the classifier; by default Jev costs
     its list price and any other model costs nothing.
     """
     policy = router.policy
     labelled = {tier.name: tier.model for tier in policy.tiers}
+    lengths = output_tokens_by_tier(output_tokens, policy)
     rows: list[BenchRow] = []
     for case in cases:
         decision = router.route(case.prompt)
+        out = lengths[case.expected]
         input_tokens = estimate_tokens(case.prompt)
         signals = decision.signals
         rows.append(
@@ -318,9 +366,9 @@ def run_bench(
                 decision=decision,
                 expected_index=policy.tier_index(case.expected),
                 input_tokens=input_tokens,
-                routed_cost=estimate_cost(decision.model, input_tokens, output_tokens),
-                perfect_cost=estimate_cost(labelled[case.expected], input_tokens, output_tokens),
-                baseline_cost=estimate_cost(baseline_model, input_tokens, output_tokens),
+                routed_cost=estimate_cost(decision.model, input_tokens, out),
+                perfect_cost=estimate_cost(labelled[case.expected], input_tokens, out),
+                baseline_cost=estimate_cost(baseline_model, input_tokens, out),
                 classifier_cost=classifier_cost(
                     signals.model, signals.input_tokens, price=classifier_price
                 ),
@@ -331,8 +379,18 @@ def run_bench(
         policy=policy,
         baseline_model=baseline_model,
         baseline_effort=baseline_effort,
-        output_tokens=output_tokens,
+        output_tokens=output_tokens if isinstance(output_tokens, int) else lengths,
     )
+
+
+def output_tokens_by_tier(output_tokens: int | Mapping[str, int], policy: Policy) -> dict[str, int]:
+    """Assumed output tokens for each tier of the policy."""
+    names = [tier.name for tier in policy.tiers]
+    if isinstance(output_tokens, int):
+        return dict.fromkeys(names, output_tokens)
+    if missing := [name for name in names if name not in output_tokens]:
+        raise ValueError(f"no output tokens given for tier {', '.join(missing)}")
+    return {name: output_tokens[name] for name in names}
 
 
 def summarize(cases: Sequence[BenchCase]) -> Counter[str]:
