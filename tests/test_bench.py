@@ -4,12 +4,20 @@ from pathlib import Path
 import pytest
 
 from tests.helpers import make_signals
-from token_saver.bench import BenchCase, load_cases, run_bench, summarize
-from token_saver.classifiers import ClassifierError
+from token_saver.bench import (
+    MEASURED_PROFILE,
+    OUTPUT_PROFILES,
+    BenchCase,
+    load_cases,
+    run_bench,
+    summarize,
+)
+from token_saver.classifiers import ClassifierError, FixtureClassifier
 from token_saver.router import Router
 from token_saver.signals import Signals
 
 REPO_DATASET = Path(__file__).resolve().parents[1] / "bench" / "prompts.jsonl"
+CLEF_FIXTURES = REPO_DATASET.parent / "fixtures" / "clef-flash.json"
 
 
 class ScriptedClassifier:
@@ -81,14 +89,68 @@ def test_report_scores_agreement_and_prices_the_routing():
 
     markdown = report.to_markdown()
     assert "| Exact tier match | 75% (3/4) |" in markdown
-    assert "| h | hard | moderate (+1) |" in markdown
+    assert "| h | hard | moderate (-1) |" in markdown
+    assert "Baseline: everything on claude-opus-5-6 @ xhigh" in markdown
+    assert "| Routed below the label | 1 |" in markdown
     assert "| expected \\ routed | trivial | simple | moderate | hard | expert |" in markdown
+
+
+def test_the_perfect_routing_figure_is_printed_and_beating_it_is_flagged():
+    cases = [BenchCase("h", "design", "hard"), BenchCase("s", "translate", "simple")]
+    honest = run_bench(cases, Router(ScriptedClassifier({"design": 3.0, "translate": 1.0})))
+    assert honest.savings == pytest.approx(honest.perfect_savings)
+    assert (honest.routed_below, honest.routed_above, honest.warnings) == (0, 0, ())
+
+    low = run_bench(cases, Router(ScriptedClassifier({"design": 0.0, "translate": 1.0})))
+    assert low.savings > low.perfect_savings == pytest.approx(honest.perfect_savings)
+    assert low.routed_below == 1
+    (warning,) = low.warnings
+    assert "of perfect routing: 1 prompts went below their label" in warning
+    assert f"> **Warning:** {warning}." in low.to_markdown()
+    assert low.to_dict()["warnings"] == [warning]
+
+    high = run_bench(cases, Router(ScriptedClassifier({"design": 4.0, "translate": 1.0})))
+    assert (high.routed_above, high.warnings) == (1, ())
+
+
+def test_output_tokens_can_differ_by_tier():
+    cases = [BenchCase("s", "translate", "simple"), BenchCase("x", "prove", "expert")]
+    router = Router(ScriptedClassifier({"translate": 1.0, "prove": 4.0}))
+    flat = run_bench(cases, router)
+    (note,) = flat.notes
+    assert "800 tokens long" in note and "from 111 to 11,817 by tier" in note
+    assert f"> **Note:** {note}." in flat.to_markdown()
+    assert flat.to_dict()["notes"] == [note]
+
+    profile = OUTPUT_PROFILES[MEASURED_PROFILE]
+    measured = run_bench(cases, router, output_tokens=profile)
+    assert measured.notes == ()
+    assert measured.output_name.startswith(f"{MEASURED_PROFILE} (trivial 111, simple 255,")
+    simple, expert = measured.rows
+    assert simple.routed_cost == pytest.approx((simple.input_tokens * 2 + 255 * 10) / 1e6)
+    assert expert.routed_cost == pytest.approx((expert.input_tokens * 8 + 11_817 * 40) / 1e6)
+    # The label sets the length, so the baseline answers the same prompts at the same length.
+    assert expert.baseline_cost == pytest.approx((expert.input_tokens * 4 + 11_817 * 20) / 1e6)
+    assert measured.savings < flat.savings  # long expert answers go to the dearest model
+
+    with pytest.raises(ValueError, match="no output tokens given for tier expert"):
+        run_bench(cases, router, output_tokens={k: v for k, v in profile.items() if k != "expert"})
+
+
+def test_replayed_answers_are_reported_under_the_recorded_model_and_cost_nothing():
+    router = Router(FixtureClassifier(CLEF_FIXTURES))
+    report = run_bench(load_cases(REPO_DATASET), router)
+    assert report.sources == Counter({"clef-flash (recorded)": 50})
+    assert report.classifier_cost == 0.0
+    priced = run_bench(load_cases(REPO_DATASET), router, classifier_price=0.038)
+    assert priced.classifier_cost == pytest.approx(36_254 * 0.038 / 1_000_000)
 
 
 def test_fallbacks_are_counted_and_jev_tokens_are_priced():
     cases = [BenchCase("a", "unknown prompt", "trivial")]
     report = run_bench(cases, Router(ScriptedClassifier({})))
     assert report.fallbacks == 1
+    assert report.warnings[0].startswith("1 of 1 prompts fell back to the heuristic")
     assert report.sources == Counter({"heuristic": 1})
     assert report.mean_latency_ms is not None
 
@@ -99,13 +161,19 @@ def test_the_repository_prompt_set_is_balanced_and_well_formed():
     assert summarize(cases) == Counter(
         {"trivial": 10, "simple": 10, "moderate": 10, "hard": 10, "expert": 10}
     )
-    assert {c.lang for c in cases} == {"en", "ko"}
+    assert Counter(c.lang for c in cases) == Counter({"en": 32, "ko": 18})
     assert all(c.prompt.strip() for c in cases)
 
 
+def test_the_recorded_clef_flash_answers_reproduce_the_readme_numbers():
+    report = run_bench(load_cases(REPO_DATASET), Router(FixtureClassifier(CLEF_FIXTURES)))
+    assert report.fallbacks == 0
+    assert sum(row.exact for row in report.rows) == 41
+    assert sum(row.distance <= 1 for row in report.rows) == 49
+
+
 def test_the_heuristic_is_a_reasonable_fallback_on_the_repository_prompt_set():
-    # A loose floor: the heuristic is a fallback, not the product. Jev results are recorded
-    # separately once an API key is available.
+    # A loose floor: the heuristic is a fallback, not the product.
     report = run_bench(load_cases(REPO_DATASET), Router())
     assert report.within_one_rate >= 0.7
     assert report.savings > 0

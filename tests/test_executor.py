@@ -42,7 +42,7 @@ class FakeMessagesAPI:
         return FakeStream(self.chunks, self.message)
 
 
-def fake_message(*, text="answer", model="claude-sonnet-5-5", stop_reason="end_turn", cache=0):
+def fake_message(*, text="answer", model="claude-sonnet-5-6", stop_reason="end_turn", cache=0):
     return SimpleNamespace(
         model=model,
         stop_reason=stop_reason,
@@ -75,7 +75,7 @@ def test_runs_with_the_decided_model_and_effort_and_streams_text():
 
     assert seen == ["ans", "wer"]
     assert result.text == "answer"
-    assert result.model == "claude-sonnet-5-5"
+    assert result.model == "claude-sonnet-5-6"
     assert result.decision is decision
     assert (result.input_tokens, result.output_tokens) == (120, 40)
     assert result.cost_usd == pytest.approx((120 * 2 + 40 * 10) / 1_000_000)
@@ -83,7 +83,7 @@ def test_runs_with_the_decided_model_and_effort_and_streams_text():
 
     assert plain.calls == []
     (params,) = beta.calls
-    assert params["model"] == "claude-sonnet-5-5"
+    assert params["model"] == "claude-sonnet-5-6"
     assert params["output_config"] == {"effort": "xhigh"}
     assert params["max_tokens"] == 2048
     assert params["system"] == "Be brief."

@@ -5,13 +5,13 @@ build-backend = "hatchling.build"
 [project]
 name = "token-saver"
 version = "0.1.0"
-description = "Route every prompt to the cheapest Claude model and effort level that can handle it, decided by Jev in a few hundred milliseconds."
+description = "Estimate what a Claude model-routing policy would save, then compare the estimate with a measured run."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "minBuild" }]
-keywords = ["claude", "anthropic", "jev", "typesafe", "llm-router", "model-routing", "cost-optimization"]
+keywords = ["claude", "anthropic", "jev", "typesafe", "llm-router", "model-routing", "benchmark", "evaluation"]
 classifiers = [
   "Development Status :: 3 - Alpha",
   "Intended Audience :: Developers",

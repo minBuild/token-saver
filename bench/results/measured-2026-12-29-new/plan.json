@@ -1,0 +1,336 @@
+{
+ "dataset": "not included",
+ "baseline": "opus",
+ "prompts": [
+  {
+   "id": "new-01",
+   "label": "trivial",
+   "input_tokens": 86,
+   "configs": {
+    "opus": "claude-opus-5-6@xhigh",
+    "sonnet": "claude-sonnet-5-6@high",
+    "first-ladder": "claude-haiku-5-5@high",
+    "cheaper-ladder": "claude-haiku-5-5@high"
+   }
+  },
+  {
+   "id": "new-02",
+   "label": "trivial",
+   "input_tokens": 9,
+   "configs": {
+    "opus": "claude-opus-5-6@xhigh",
+    "sonnet": "claude-sonnet-5-6@high",
+    "first-ladder": "claude-haiku-5-5@high",
+    "cheaper-ladder": "claude-haiku-5-5@high"
+   }
+  },
+  {
+   "id": "new-03",
+   "label": "trivial",
+   "input_tokens": 6,
+   "configs": {
+    "opus": "claude-opus-5-6@xhigh",
+    "sonnet": "claude-sonnet-5-6@high",
+    "first-ladder": "claude-haiku-5-5@high",
+    "cheaper-ladder": "claude-haiku-5-5@high"
+   }
+  },
+  {
+   "id": "new-04",
+   "label": "trivial",
+   "input_tokens": 113,
+   "configs": {
+    "opus": "claude-opus-5-6@xhigh",
+    "sonnet": "claude-sonnet-5-6@high",
+    "first-ladder": "claude-haiku-5-5@high",
+    "cheaper-ladder": "claude-haiku-5-5@high"
+   }
+  },
+  {
+   "id": "new-05",
+   "label": "trivial",
+   "input_tokens": 10,
+   "configs": {
+    "opus": "claude-opus-5-6@xhigh",
+    "sonnet": "claude-sonnet-5-6@high",
+    "first-ladder": "claude-haiku-5-5@high",
+    "cheaper-ladder": "claude-haiku-5-5@high"
+   }
+  },
+  {
+   "id": "new-06",
+   "label": "trivial",
+   "input_tokens": 9,
+   "configs": {
+    "opus": "claude-opus-5-6@xhigh",
+    "sonnet": "claude-sonnet-5-6@high",
+    "first-ladder": "claude-haiku-5-5@high",
+    "cheaper-ladder": "claude-haiku-5-5@high"
+   }
+  },
+  {
+   "id": "new-07",
+   "label": "simple",
+   "input_tokens": 220,
+   "configs": {
+    "opus": "claude-opus-5-6@xhigh",
+    "sonnet": "claude-sonnet-5-6@high",
+    "first-ladder": "claude-sonnet-5-6@high",
+    "cheaper-ladder": "claude-sonnet-5-6@high"
+   }
+  },
+  {
+   "id": "new-08",
+   "label": "simple",
+   "input_tokens": 27,
+   "configs": {
+    "opus": "claude-opus-5-6@xhigh",
+    "sonnet": "claude-sonnet-5-6@high",
+    "first-ladder": "claude-sonnet-5-6@high",
+    "cheaper-ladder": "claude-sonnet-5-6@high"
+   }
+  },
+  {
+   "id": "new-09",
+   "label": "simple",
+   "input_tokens": 30,
+   "configs": {
+    "opus": "claude-opus-5-6@xhigh",
+    "sonnet": "claude-sonnet-5-6@high",
+    "first-ladder": "claude-sonnet-5-6@high",
+    "cheaper-ladder": "claude-sonnet-5-6@high"
+   }
+  },
+  {
+   "id": "new-10",
+   "label": "simple",
+   "input_tokens": 21,
+   "configs": {
+    "opus": "claude-opus-5-6@xhigh",
+    "sonnet": "claude-sonnet-5-6@high",
+    "first-ladder": "claude-sonnet-5-6@high",
+    "cheaper-ladder": "claude-sonnet-5-6@high"
+   }
+  },
+  {
+   "id": "new-11",
+   "label": "simple",
+   "input_tokens": 29,
+   "configs": {
+    "opus": "claude-opus-5-6@xhigh",
+    "sonnet": "claude-sonnet-5-6@high",
+    "first-ladder": "claude-sonnet-5-6@high",
+    "cheaper-ladder": "claude-sonnet-5-6@high"
+   }
+  },
+  {
+   "id": "new-12",
+   "label": "simple",
+   "input_tokens": 86,
+   "configs": {
+    "opus": "claude-opus-5-6@xhigh",
+    "sonnet": "claude-sonnet-5-6@high",
+    "first-ladder": "claude-sonnet-5-6@high",
+    "cheaper-ladder": "claude-sonnet-5-6@high"
+   }
+  },
+  {
+   "id": "new-13",
+   "label": "moderate",
+   "input_tokens": 81,
+   "configs": {
+    "opus": "claude-opus-5-6@xhigh",
+    "sonnet": "claude-sonnet-5-6@high",
+    "first-ladder": "claude-opus-5-6@xhigh",
+    "cheaper-ladder": "claude-sonnet-5-6@high"
+   }
+  },
+  {
+   "id": "new-14",
+   "label": "moderate",
+   "input_tokens": 52,
+   "configs": {
+    "opus": "claude-opus-5-6@xhigh",
+    "sonnet": "claude-sonnet-5-6@high",
+    "first-ladder": "claude-opus-5-6@xhigh",
+    "cheaper-ladder": "claude-sonnet-5-6@high"
+   }
+  },
+  {
+   "id": "new-15",
+   "label": "moderate",
+   "input_tokens": 70,
+   "configs": {
+    "opus": "claude-opus-5-6@xhigh",
+    "sonnet": "claude-sonnet-5-6@high",
+    "first-ladder": "claude-sonnet-5-6@xhigh",
+    "cheaper-ladder": "claude-sonnet-5-6@high"
+   }
+  },
+  {
+   "id": "new-16",
+   "label": "moderate",
+   "input_tokens": 75,
+   "configs": {
+    "opus": "claude-opus-5-6@xhigh",
+    "sonnet": "claude-sonnet-5-6@high",
+    "first-ladder": "claude-opus-5-6@xhigh",
+    "cheaper-ladder": "claude-sonnet-5-6@high"
+   }
+  },
+  {
+   "id": "new-17",
+   "label": "moderate",
+   "input_tokens": 68,
+   "configs": {
+    "opus": "claude-opus-5-6@xhigh",
+    "sonnet": "claude-sonnet-5-6@high",
+    "first-ladder": "claude-opus-5-6@xhigh",
+    "cheaper-ladder": "claude-opus-5-6@xhigh"
+   }
+  },
+  {
+   "id": "new-18",
+   "label": "moderate",
+   "input_tokens": 65,
+   "configs": {
+    "opus": "claude-opus-5-6@xhigh",
+    "sonnet": "claude-sonnet-5-6@high",
+    "first-ladder": "claude-opus-5-6@xhigh",
+    "cheaper-ladder": "claude-sonnet-5-6@high"
+   }
+  },
+  {
+   "id": "new-19",
+   "label": "hard",
+   "input_tokens": 31,
+   "configs": {
+    "opus": "claude-opus-5-6@xhigh",
+    "sonnet": "claude-sonnet-5-6@high",
+    "first-ladder": "claude-opus-5-6@xhigh",
+    "cheaper-ladder": "claude-sonnet-5-6@high"
+   }
+  },
+  {
+   "id": "new-20",
+   "label": "hard",
+   "input_tokens": 223,
+   "configs": {
+    "opus": "claude-opus-5-6@xhigh",
+    "sonnet": "claude-sonnet-5-6@high",
+    "first-ladder": "claude-opus-5-6@xhigh",
+    "cheaper-ladder": "claude-sonnet-5-6@high"
+   }
+  },
+  {
+   "id": "new-21",
+   "label": "hard",
+   "input_tokens": 98,
+   "configs": {
+    "opus": "claude-opus-5-6@xhigh",
+    "sonnet": "claude-sonnet-5-6@high",
+    "first-ladder": "claude-opus-5-6@xhigh",
+    "cheaper-ladder": "claude-sonnet-5-6@high"
+   }
+  },
+  {
+   "id": "new-22",
+   "label": "hard",
+   "input_tokens": 38,
+   "configs": {
+    "opus": "claude-opus-5-6@xhigh",
+    "sonnet": "claude-sonnet-5-6@high",
+    "first-ladder": "claude-opus-5-6@xhigh",
+    "cheaper-ladder": "claude-opus-5-6@xhigh"
+   }
+  },
+  {
+   "id": "new-23",
+   "label": "hard",
+   "input_tokens": 88,
+   "configs": {
+    "opus": "claude-opus-5-6@xhigh",
+    "sonnet": "claude-sonnet-5-6@high",
+    "first-ladder": "claude-opus-5-6@xhigh",
+    "cheaper-ladder": "claude-sonnet-5-6@high"
+   }
+  },
+  {
+   "id": "new-24",
+   "label": "hard",
+   "input_tokens": 79,
+   "configs": {
+    "opus": "claude-opus-5-6@xhigh",
+    "sonnet": "claude-sonnet-5-6@high",
+    "first-ladder": "claude-opus-5-6@xhigh",
+    "cheaper-ladder": "claude-sonnet-5-6@high"
+   }
+  },
+  {
+   "id": "new-25",
+   "label": "expert",
+   "input_tokens": 42,
+   "configs": {
+    "opus": "claude-opus-5-6@xhigh",
+    "sonnet": "claude-sonnet-5-6@high",
+    "first-ladder": "claude-opus-5-6@xhigh",
+    "cheaper-ladder": "claude-opus-5-6@xhigh"
+   }
+  },
+  {
+   "id": "new-26",
+   "label": "expert",
+   "input_tokens": 113,
+   "configs": {
+    "opus": "claude-opus-5-6@xhigh",
+    "sonnet": "claude-sonnet-5-6@high",
+    "first-ladder": "claude-opus-5-6@xhigh",
+    "cheaper-ladder": "claude-sonnet-5-6@high"
+   }
+  },
+  {
+   "id": "new-27",
+   "label": "expert",
+   "input_tokens": 104,
+   "configs": {
+    "opus": "claude-opus-5-6@xhigh",
+    "sonnet": "claude-sonnet-5-6@high",
+    "first-ladder": "claude-opus-5-6@xhigh",
+    "cheaper-ladder": "claude-opus-5-6@xhigh"
+   }
+  },
+  {
+   "id": "new-28",
+   "label": "expert",
+   "input_tokens": 91,
+   "configs": {
+    "opus": "claude-opus-5-6@xhigh",
+    "sonnet": "claude-sonnet-5-6@high",
+    "first-ladder": "claude-opus-5-6@xhigh",
+    "cheaper-ladder": "claude-sonnet-5-6@high"
+   }
+  },
+  {
+   "id": "new-29",
+   "label": "expert",
+   "input_tokens": 92,
+   "configs": {
+    "opus": "claude-opus-5-6@xhigh",
+    "sonnet": "claude-sonnet-5-6@high",
+    "first-ladder": "claude-opus-5-6@xhigh",
+    "cheaper-ladder": "claude-opus-5-6@xhigh"
+   }
+  },
+  {
+   "id": "new-30",
+   "label": "expert",
+   "input_tokens": 145,
+   "configs": {
+    "opus": "claude-opus-5-6@xhigh",
+    "sonnet": "claude-sonnet-5-6@high",
+    "first-ladder": "claude-opus-5-6@xhigh",
+    "cheaper-ladder": "claude-sonnet-5-6@high"
+   }
+  }
+ ]
+}

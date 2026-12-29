@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+import os
 import time
 from types import TracebackType
 
 from typesafe_sdk import SystemOneResponse, TypeSafeClient, TypeSafeError
-from typesafe_sdk.constants import DEFAULT_MODEL
+from typesafe_sdk.constants import DEFAULT_MODEL, DEFAULT_MODEL_ENV
 
 from token_saver.classifiers.base import ClassifierError
 from token_saver.classifiers.fixture import FixtureStore
@@ -23,30 +24,39 @@ from token_saver.signals import (
 DEFAULT_TIMEOUT_SECONDS = 3.0
 
 
+def model_from_env() -> str | None:
+    """The model named in ``TYPESAFE_DEFAULT_MODEL``, or None when it is unset or blank."""
+    return os.environ.get(DEFAULT_MODEL_ENV, "").strip() or None
+
+
 class JevClassifier:
     """Ask Jev the token-saver question set and parse the answers into :class:`Signals`.
 
     Pass ``store`` to record every live response into a :class:`FixtureStore`. Prompts already
     in the store are answered from it without a network call, which keeps repeated benchmark
     runs free and lets the recorded file be replayed later by :class:`FixtureClassifier`.
+
+    The model is ``model`` if given, then ``TYPESAFE_DEFAULT_MODEL``, then ``jev-latest``.
     """
 
     name = "jev"
+    label = "Jev"
+    """How error messages name the classifier."""
 
     def __init__(
         self,
         client: TypeSafeClient | None = None,
         *,
-        model: str = DEFAULT_MODEL,
+        model: str | None = None,
         timeout: float = DEFAULT_TIMEOUT_SECONDS,
         store: FixtureStore | None = None,
     ) -> None:
-        self.model = model
+        self.model = model or model_from_env() or DEFAULT_MODEL
         self.store = store
         self._owns_client = client is None
         if client is None:
             try:
-                client = TypeSafeClient(model=model, timeout=timeout)
+                client = TypeSafeClient(model=self.model, timeout=timeout)
             except TypeSafeError as exc:  # typically: no TYPESAFE_API_KEY in the environment
                 raise ClassifierError(str(exc)) from exc
         self._client = client
@@ -64,7 +74,7 @@ class JevClassifier:
         try:
             signals = signals_from_response(response, source=self.name, latency_ms=latency_ms)
         except SignalError as exc:
-            raise ClassifierError(f"Jev returned an unexpected answer set: {exc}") from exc
+            raise ClassifierError(f"{self.label} returned an unexpected answer set: {exc}") from exc
 
         if self.store is not None:
             self.store.put(prompt, response, latency_ms=latency_ms)
@@ -78,7 +88,7 @@ class JevClassifier:
                 build_state(prompt), build_questions(), model=self.model
             )
         except (TypeSafeError, OSError) as exc:
-            raise ClassifierError(f"Jev request failed: {exc}") from exc
+            raise ClassifierError(f"{self.label} request failed: {exc}") from exc
         return response, (time.perf_counter() - started) * 1000
 
     def close(self) -> None:

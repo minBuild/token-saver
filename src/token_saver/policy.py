@@ -20,7 +20,11 @@ from token_saver.signals import MAX_DIFFICULTY_LEVEL, TASK_TYPES, Signals
 Effort = Literal["low", "medium", "high", "xhigh", "max"]
 EFFORTS: tuple[Effort, ...] = ("low", "medium", "high", "xhigh", "max")
 
-DEFAULT_POLICY_RESOURCE = "policies/default.yaml"
+#: Policies that ship with the package, by the name ``--policy`` accepts.
+BUILTIN_POLICIES: dict[str, str] = {
+    "default": "policies/default.yaml",
+    "claude-5-5": "policies/claude-5-5.yaml",
+}
 
 
 class PolicyError(ValueError):
@@ -87,8 +91,18 @@ class Policy:
 
     @classmethod
     def default(cls) -> Policy:
-        text = resources.files("token_saver").joinpath(DEFAULT_POLICY_RESOURCE).read_text("utf-8")
-        return cls.from_yaml(text)
+        return cls.builtin("default")
+
+    @classmethod
+    def builtin(cls, name: str) -> Policy:
+        """Load a policy that ships with the package; see :data:`BUILTIN_POLICIES`."""
+        try:
+            resource = BUILTIN_POLICIES[name]
+        except KeyError:
+            raise PolicyError(
+                f"unknown built-in policy {name!r}; choose from {', '.join(BUILTIN_POLICIES)}"
+            ) from None
+        return cls.from_yaml(resources.files("token_saver").joinpath(resource).read_text("utf-8"))
 
     @classmethod
     def load(cls, path: str | Path) -> Policy:

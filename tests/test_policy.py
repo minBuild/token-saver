@@ -20,10 +20,10 @@ def test_default_policy_is_the_documented_ladder():
     assert [t.name for t in policy.tiers] == ["trivial", "simple", "moderate", "hard", "expert"]
     assert [(t.model, t.effort) for t in policy.tiers] == [
         ("claude-haiku-5-5", "high"),
-        ("claude-sonnet-5-5", "high"),
-        ("claude-sonnet-5-5", "xhigh"),
-        ("claude-opus-5-5", "xhigh"),
-        ("claude-fable-5-1", "xhigh"),
+        ("claude-sonnet-5-6", "high"),
+        ("claude-sonnet-5-6", "xhigh"),
+        ("claude-opus-5-6", "xhigh"),
+        ("claude-fable-5-2", "xhigh"),
     ]
     assert policy.difficulty_levels == ("trivial", "simple", "moderate", "hard", "expert")
     assert policy.low_confidence is not None and policy.low_confidence.below == 0.35
@@ -31,6 +31,24 @@ def test_default_policy_is_the_documented_ladder():
     assert policy.floors == {"coding": "simple", "analysis": "moderate", "agentic": "hard"}
     assert policy.ceilings == {"chitchat": "trivial", "factual": "moderate"}
     assert all(t.effort in EFFORTS for t in policy.tiers)
+
+
+def test_the_previous_ladder_ships_under_its_own_name():
+    previous, current = Policy.builtin("claude-5-5"), Policy.default()
+    assert [(t.model, t.effort) for t in previous.tiers] == [
+        ("claude-haiku-5-5", "high"),
+        ("claude-sonnet-5-5", "high"),
+        ("claude-sonnet-5-5", "xhigh"),
+        ("claude-opus-5-5", "xhigh"),
+        ("claude-fable-5-1", "xhigh"),
+    ]
+    assert previous.to_dict()["rules"] == current.to_dict()["rules"]
+    assert previous.difficulty_levels == current.difficulty_levels
+
+
+def test_unknown_builtin_policies_are_named_in_the_error():
+    with pytest.raises(PolicyError, match="unknown built-in policy 'nope'; choose from default"):
+        Policy.builtin("nope")
 
 
 @pytest.mark.parametrize(

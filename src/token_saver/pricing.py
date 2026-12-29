@@ -11,7 +11,9 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-PRICES_AS_OF = "2026-10-06"
+#: Every row was checked against https://platform.claude.com/docs/en/about-claude/pricing
+#: on this date.
+PRICES_AS_OF = "2026-12-28"
 
 #: Jev bills input tokens only; output tokens are free.
 JEV_INPUT_PRICE = 0.042
@@ -26,17 +28,22 @@ class Price:
 
 
 PRICES: dict[str, Price] = {
+    "claude-fable-5-2": Price(8.00, 40.00),
     "claude-fable-5-1": Price(10.00, 50.00),
     "claude-fable-5": Price(10.00, 50.00),
+    "claude-opus-5-6": Price(4.00, 20.00),
     "claude-opus-5-5": Price(4.00, 20.00),
     "claude-opus-5": Price(5.00, 25.00),
     "claude-opus-4-8": Price(5.00, 25.00),
     "claude-opus-4-7": Price(5.00, 25.00),
     "claude-opus-4-6": Price(5.00, 25.00),
+    "claude-sonnet-5-6": Price(2.00, 10.00),
     "claude-sonnet-5-5": Price(2.00, 10.00),
     "claude-sonnet-5": Price(2.00, 10.00),
     "claude-sonnet-4-6": Price(3.00, 15.00),
-    "claude-haiku-5-5": Price(0.10, 0.50),  # prompts up to 100K tokens
+    # Haiku 5.5 has a second price step this table cannot express: when a prompt is over 100,000
+    # tokens, counting cache reads and writes, the whole request costs 0.50 / 2.50 instead.
+    "claude-haiku-5-5": Price(0.10, 0.50),
     "claude-haiku-4-5": Price(1.00, 5.00),
 }
 
@@ -68,6 +75,20 @@ def estimate_cost(model: str, input_tokens: int, output_tokens: int) -> float:
 def jev_cost(input_tokens: int) -> float:
     """USD for one Jev classification."""
     return input_tokens * JEV_INPUT_PRICE / 1_000_000
+
+
+def classifier_cost(
+    model: str | None, input_tokens: int | None, *, price: float | None = None
+) -> float:
+    """USD for one classification: Jev's list price for Jev models, zero for any other model.
+
+    ``price`` (USD per million input tokens) overrides both, for a hosted model that is not Jev.
+    """
+    if not input_tokens:
+        return 0.0
+    if price is not None:
+        return input_tokens * price / 1_000_000
+    return jev_cost(input_tokens) if model is not None and model.startswith("jev") else 0.0
 
 
 def estimate_tokens(text: str) -> int:
