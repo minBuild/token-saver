@@ -11,6 +11,9 @@ dist/
 .coverage
 htmlcov/
 
+# Measured runs (they hold the text of the answers)
+/runs/
+
 # Secrets and local config
 .env
 .env.*
