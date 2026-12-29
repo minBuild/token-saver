@@ -35,6 +35,11 @@ API knob (`output_config.effort`, `low` to `max`) on every current model, which 
 cheapest adequate configuration is a two-dimensional choice: which model, and how hard it
 should think.
 
+How much that choice saves depends on the prompts. When the 50 benchmark prompts were answered for
+real, routing them cost 6.2% less than sending everything to Opus 5.6, while sending everything to
+Sonnet 5.6 cost 54.4% less and clearly lost only on the hardest prompts
+([measured](#measured-what-did-it-save)). On 29 new prompts the figures were 3.4% and 55.3%.
+
 Deciding that with an LLM classifier costs a full model call per prompt. Jev is built for this
 kind of decision: instead of generating text it answers typed questions (a choice with a
 probability per option, a score on described levels, a yes/no probability) in one request.
@@ -180,6 +185,7 @@ token-saver bench --classifier heuristic --markdown --out bench/results/heuristi
 token-saver bench --classifier system-one --base-url http://localhost:11434 --model clef-flash
 token-saver bench --classifier jev --fixtures bench/fixtures/jev.json --record --markdown --out bench/results/jev.md
 token-saver bench --classifier fixture --fixtures bench/fixtures/clef-flash.json   # replay, no network
+token-saver bench --classifier heuristic --output-tokens measured-2026-12-29       # answer length per tier
 ```
 
 ### Measured: does it pick the labelled tier?
@@ -203,29 +209,126 @@ With 50 prompts, the 82% has a 95% interval of 69% to 90%. Three runs gave ident
 running it again does not narrow that. Jev itself has not been measured: TypeSafe paused new
 sign-ups in late September 2026 and this repository was built without a key.
 
+Another 30 prompts, six per tier and 11 of them Korean, were classified the same way on 29 December
+2026. Nothing had been tuned on them. A model (Claude Opus 5.6) wrote both the prompts and the labels and
+no person has checked them, so the two sets are kept apart. They are not in this repository.
+
+| exact tier match (95% interval) | heuristic | clef-flash, local |
+|---|---|---|
+| 50 prompts, labelled by the author | 48% (24/50), 35% to 61% | 82% (41/50), 69% to 90% |
+| 30 new prompts, labelled by a model | 60% (18/30), 42% to 75% | 70% (21/30), 52% to 83% |
+
+On the new set clef-flash is ahead by only 3 prompts and the intervals overlap widely. It matched all 12
+trivial and simple prompts but only 1 of the 6 moderate ones, and rated 3 of the 6 expert ones too low.
+
+### Measured: what did it save?
+
+On 29 December 2026 the 50 prompts were answered for real, once each, in three ways. "Routed" follows
+clef-flash's decisions on a ladder without Fable: trivial to Haiku 5.5 at high, simple to Sonnet 5.6 at
+high, moderate to Sonnet 5.6 at xhigh, hard and expert to Opus 5.6 at xhigh. The calls went through
+Claude Code on a subscription, so the costs are real token counts multiplied by list prices, not money
+paid.
+
+| | everything on Opus 5.6, xhigh | everything on Sonnet 5.6, high | routed |
+|---|---|---|---|
+| cost at list prices | $4.13 | $1.88 | $3.87 |
+| saving vs Opus (95% interval) | | 54.4% (49% to 59%) | 6.2% (3% to 11%) |
+| median time per answer | 18.1 s | 15.6 s | 19.2 s |
+| answers not worse than Opus | | 41 of 50 | 28 of the 29 not sent to Opus |
+
+Opus 5.6 at medium effort compared each cheaper answer with the Opus answer without knowing which model
+wrote which, once in each order. "Not worse" means both orders called it a tie or preferred the cheaper
+answer; "worse" means both preferred Opus; "split" means only one did.
+
+| label | cost, all on Opus | saving, routed | saving, all on Sonnet | Sonnet vs Opus: not worse / split / worse | routed vs Opus |
+|---|---|---|---|---|---|
+| trivial | $0.08 | 87% | 54% | 10 / 0 / 0 | 10 not worse |
+| simple | $0.11 | 55% | 55% | 10 / 0 / 0 | 10 not worse |
+| moderate | $0.66 | 18% | 51% | 8 / 2 / 0 | 8 not worse, 2 sent to Opus |
+| hard | $0.86 | 1% | 41% | 9 / 1 / 0 | 1 worse, 9 sent to Opus |
+| expert | $2.43 | 0% | 60% | 4 / 1 / 5 | 10 sent to Opus |
+
+- With this ladder, routing hardly saves anything. Hard and expert prompts made up 80% of the Opus bill,
+  and 19 of those 20 still went to Opus. The easy prompts it moved were cheap to begin with.
+- One middle model for everything saved far more. It clearly lost on 5 of the 10 expert prompts and on
+  none of the other 40.
+- So for one-shot requests a middle model is a sensible default, and what routing can add is sending only
+  the hardest requests up. A ladder built to do that did not pass its test on new prompts
+  ([below](#measured-a-cheaper-ladder-on-new-prompts)).
+
+Limits: one run of answers that vary from run to run; a model as the judge, and Opus judging Opus; "worse"
+often meant less complete, not wrong; the two orders disagreed on 8 of the 50 Sonnet pairs and on none of
+the 18 routed pairs; prompts and labels written by the author; a one-line system prompt and no tools.
+Claude Code adds about 680 input tokens to each call, about 7% of the Opus cost. The default ladder,
+which sends expert prompts to Fable 5.2, was not run.
+
+### Measured: a cheaper ladder on new prompts
+
+The first run suggested a cheaper ladder: Haiku 5.5 at high for trivial prompts, Sonnet 5.6 at high for
+simple, moderate and hard ones, and Opus 5.6 at xhigh only for expert ones. It was tested on the new
+prompts against a rule written down before they were opened: recommend it only if the low end of its
+saving interval is above 10% and at most one prompt outside the expert tier gets a worse answer than
+Opus's in both orders. Two judges compared every pair, Opus 5.6 and Sonnet 5.6, both at medium effort.
+
+| 29 prompts | everything on Sonnet 5.6, high | ladder of the first run | cheaper ladder |
+|---|---|---|---|
+| saving vs everything on Opus (95% interval) | 55.3% (47% to 60%) | 3.4% (1% to 9%) | 34.7% (14% to 55%) |
+| sent to Opus, so the same answer | 0 | 16 | 5 |
+| judged by Opus: not worse / split / worse | 23 / 3 / 3 | 12 / 0 / 1 | 18 / 3 / 3 |
+| judged by Sonnet: not worse / split / worse | 26 / 2 / 1 | 13 / 0 / 0 | 21 / 2 / 1 |
+
+**The cheaper ladder is not confirmed.** It met the cost condition and missed the quality one: with Opus as
+the judge, two prompts outside the expert tier got worse answers, a trivial one on Haiku and a hard one on
+Sonnet. With Sonnet as the judge it was one. Nor did it clearly beat Sonnet for everything: it cost 1.46
+times as much (1.02 to 1.84) and had just as many worse answers under either judge.
+
+- What held up: the first ladder saves little, and Sonnet for everything costs less than half as much as
+  Opus.
+- What did not: that Sonnet clearly loses only on expert prompts. Here both judges also preferred Opus on
+  one hard prompt.
+- The two judges reached the same conclusion on 31 of the 36 pairs.
+
+Limits: Opus 5.6's safeguards refused one of the 30 prompts, so it was left out of every column. The costs
+were known before the judging started, but not when the rule was written. Five expert prompts made up 69%
+of the Opus bill, which is why the intervals are wide.
+
 ### Estimated: what would it save?
 
-These are estimates, not measurements. Perfect routing means every prompt goes to its labelled tier.
+`bench` can price a ladder without calling Claude, but it has to assume how long the answers are. Its
+default is 800 output tokens for every prompt. The measured averages on Opus ran from 111 tokens for
+trivial prompts to 11,817 for expert ones, and `--output-tokens measured-2026-12-29` uses those instead.
+Both are estimates of the saving against everything on `claude-opus-5-6`. Perfect routing means every
+prompt goes to its labelled tier, and a negative saving means it costs more.
 
-| routed by | estimated spend | saving vs everything on `claude-opus-5-6` |
-|---|---|---|
-| perfect routing | $0.65 | 19.2% |
-| clef-flash | $0.68 | 16.3% |
-| heuristic | $0.39 | 51.2% |
+| ladder | routed by | 800 tokens each | measured lengths | really measured |
+|---|---|---|---|---|
+| the one measured above | clef-flash | 36.4% | 8.5% | 6.2% |
+| the one measured above | perfect routing | 39.3% | 9.1% | |
+| default | clef-flash | 16.3% | -45.0% | |
+| default | perfect routing | 19.2% | -52.6% | |
+| default | heuristic | 51.2% | 30.9% | |
 
-The heuristic's 51% is not a saving to expect. It sent 24 of the 50 prompts to a cheaper tier than
-their label, and the estimate charges nothing for a worse answer. A figure above the perfect-routing
-row means prompts were sent too low, and `bench` now prints a warning when that happens. Following
-every label saves only 19.2%, because the expert tier costs twice as much per token as the baseline.
+- The flat 800 tokens made the saving look almost six times as large as it was, because it treats a
+  one-line answer and a system design as equally long.
+- With measured lengths the default ladder costs more than sending everything to Opus. It sends expert
+  prompts, which get the longest answers, to Fable 5.2 at twice the price per token. That buys a stronger
+  model for the hardest work; it does not save money on this set. The figure assumes that Fable's answers
+  are as long as Opus's, which was not measured.
+- The heuristic's figures are not savings to expect. It sent 24 of the 50 prompts to a cheaper tier than
+  their label, and the estimate charges nothing for a worse answer. A figure above perfect routing means
+  prompts were sent too low, and `bench` prints a warning when that happens.
+- The measured lengths come from these same 50 prompts, so 8.5% landing close to 6.2% proves little. On
+  the 29 new prompts they gave 2.9% for the first ladder and 29.8% for the cheaper one, against 3.4% and
+  34.7% measured; 800 tokens each gave 32.1% and 51.1%.
 
 An earlier version of this page gave 49% as the result. That was the heuristic on the previous ladder,
 which is still available as `--policy claude-5-5`. There, perfect routing saves 9.1% and clef-flash 6.3%
-against everything on `claude-opus-5-5`.
+against everything on `claude-opus-5-5`, both at 800 tokens each.
 
 What the estimate does and does not cover: it multiplies list prices (dated in
-[`pricing.py`](src/token_saver/pricing.py)) by a rough input token count plus an assumed 800
-output tokens per request. Cached tokens are priced as input and thinking tokens are not
-modelled, so the per-token side is an upper bound and the effort side is not estimated at all.
+[`pricing.py`](src/token_saver/pricing.py)) by a rough input token count and the assumed output
+tokens. Cached tokens are priced as input. Every model and effort is priced for the same answer length,
+so what a change of effort does to the bill is not estimated. The measured lengths include thinking.
 `token-saver run` reports the real usage from the API response.
 
 ### Real session prompts are a different problem
@@ -260,8 +363,7 @@ orders requests exactly by cost; 0 means it says nothing about cost.
   trade-offs" works where "somewhat hard" would not.
 - **The policy is data.** Models, efforts, thresholds and bounds are YAML; the code only knows
   that tiers are ordered. `--policy` takes a file or the name of a built-in policy. Pin
-  `jev-1.13.0` instead of `jev-latest` once thresholds are tuned,
-  because aliases move.
+  `jev-1.13.0` instead of `jev-latest` once thresholds are tuned, because aliases move.
 - **Costing is honest or absent.** Unknown models have no price rather than a guessed one.
 - **Nothing in the test suite touches the network.** Jev is exercised through the real SDK
   client with an `httpx2.MockTransport`; Claude through a fake client.
@@ -309,13 +411,14 @@ src/token_saver/
   bench.py, cli.py
 bench/prompts.jsonl   50 labelled prompts
 bench/fixtures/       recorded decision-model answers, for replay
-tests/                138 tests, all offline
+tests/                140 tests, all offline
 ```
 
 ## Roadmap
 
 - Record Jev results and tune the thresholds per decision model
 - Check the low-confidence rule on session prompts typed after 29 December 2026
+- Test a cheaper ladder on more prompts, with labels checked by a person
 - Give the classifier the end of the conversation, not only the last prompt
 - Async router and batch classification
 - A Claude Code hook that suggests `/model` and `/effort` per prompt
