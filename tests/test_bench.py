@@ -82,14 +82,44 @@ def test_report_scores_agreement_and_prices_the_routing():
 
     markdown = report.to_markdown()
     assert "| Exact tier match | 75% (3/4) |" in markdown
-    assert "| h | hard | moderate (+1) |" in markdown
+    assert "| h | hard | moderate (-1) |" in markdown
+    assert "Baseline: everything on claude-opus-5-6 @ xhigh" in markdown
+    assert "| Routed below the label | 1 |" in markdown
     assert "| expected \\ routed | trivial | simple | moderate | hard | expert |" in markdown
+
+
+def test_the_perfect_routing_figure_is_printed_and_beating_it_is_flagged():
+    cases = [BenchCase("h", "design", "hard"), BenchCase("s", "translate", "simple")]
+    honest = run_bench(cases, Router(ScriptedClassifier({"design": 3.0, "translate": 1.0})))
+    assert honest.savings == pytest.approx(honest.perfect_savings)
+    assert (honest.routed_below, honest.routed_above, honest.warnings) == (0, 0, ())
+
+    low = run_bench(cases, Router(ScriptedClassifier({"design": 0.0, "translate": 1.0})))
+    assert low.savings > low.perfect_savings == pytest.approx(honest.perfect_savings)
+    assert low.routed_below == 1
+    (warning,) = low.warnings
+    assert "of perfect routing: 1 prompts went below their label" in warning
+    assert f"> **Warning:** {warning}." in low.to_markdown()
+    assert low.to_dict()["warnings"] == [warning]
+
+    high = run_bench(cases, Router(ScriptedClassifier({"design": 4.0, "translate": 1.0})))
+    assert (high.routed_above, high.warnings) == (1, ())
+
+
+def test_replayed_answers_are_reported_under_the_recorded_model_and_cost_nothing():
+    router = Router(FixtureClassifier(CLEF_FIXTURES))
+    report = run_bench(load_cases(REPO_DATASET), router)
+    assert report.sources == Counter({"clef-flash (recorded)": 50})
+    assert report.classifier_cost == 0.0
+    priced = run_bench(load_cases(REPO_DATASET), router, classifier_price=0.038)
+    assert priced.classifier_cost == pytest.approx(36_254 * 0.038 / 1_000_000)
 
 
 def test_fallbacks_are_counted_and_jev_tokens_are_priced():
     cases = [BenchCase("a", "unknown prompt", "trivial")]
     report = run_bench(cases, Router(ScriptedClassifier({})))
     assert report.fallbacks == 1
+    assert report.warnings[0].startswith("1 of 1 prompts fell back to the heuristic")
     assert report.sources == Counter({"heuristic": 1})
     assert report.mean_latency_ms is not None
 

@@ -7,13 +7,14 @@
 Route every prompt to the cheapest Claude model and effort level that can handle it.
 A single call to [Jev](https://docs.typesafe.ai), TypeSafe's System One decision model, judges
 the prompt in a few hundred milliseconds for a fraction of a cent; Claude then does the work at
-the right size.
+the right size. An open decision model on your own machine can take Jev's place, with no key and no
+prompt leaving the machine ([fully local](#fully-local)).
 
 [한국어 README](README.ko.md)
 
 ```text
 $ token-saver route "Design a rate limiter for a public API across 12 regions and compare token bucket vs sliding window"
-claude-opus-5-5 @ xhigh  (tier: hard)
+claude-opus-5-6 @ xhigh  (tier: hard)
   task        analysis  (confidence 0.37)
   difficulty  2.70 -> level 3  (confidence 0.75)
   reasoning   0.80   sensitive 0.05
@@ -22,14 +23,14 @@ claude-opus-5-5 @ xhigh  (tier: hard)
               task type analysis confidence 0.37 < 0.5 -> floors and ceilings skipped
 
 $ token-saver route "이 문장을 영어로 번역해줘: 회의는 목요일 오후 3시로 변경되었습니다."
-claude-sonnet-5-5 @ high  (tier: simple)
+claude-sonnet-5-6 @ high  (tier: simple)
   ...
 ```
 
 ## Why
 
-Most Claude integrations pick one model and one effort for everything, so "hi" gets the same
-Opus-at-xhigh treatment as "design a multi-region payments system". Effort is now a first-class
+An integration that uses one model and one effort for everything handles "hi" the same way as
+"design a multi-region payments system". Effort is now a first-class
 API knob (`output_config.effort`, `low` to `max`) on every current model, which means the
 cheapest adequate configuration is a two-dimensional choice: which model, and how hard it
 should think.
@@ -46,12 +47,12 @@ input tokens; a classification of a typical prompt costs well under a thousandth
 
 ```mermaid
 flowchart LR
-    P[prompt] --> J["Jev (System One)<br/>4 typed questions, 1 call"]
+    P[prompt] --> J["Jev or a local model (System One)<br/>4 typed questions, 1 call"]
     J --> S["Signals<br/>task type · difficulty 0-4<br/>deep reasoning · sensitive"]
     S --> R["Policy ladder<br/>default.yaml"]
     R --> D["Decision<br/>model + effort + reasons"]
     D -. optional .-> C["Claude<br/>output_config.effort"]
-    J -. unreachable, no key .-> H[offline heuristic]
+    J -. unreachable, no key for Jev .-> H[offline heuristic]
     H --> S
 ```
 
@@ -71,10 +72,10 @@ pick up or down and each one that fires leaves a reason on the decision.
 | level | tier | model | effort | meant for |
 |---|---|---|---|---|
 | 0 | trivial | `claude-haiku-5-5` | high | one-line answers, small talk, lookups |
-| 1 | simple | `claude-sonnet-5-5` | high | single-step work, short rewrites, small snippets |
-| 2 | moderate | `claude-sonnet-5-5` | xhigh | a few steps of reasoning, medium code with design choices |
-| 3 | hard | `claude-opus-5-5` | xhigh | multi-step reasoning, cross-component debugging, real trade-offs |
-| 4 | expert | `claude-fable-5-1` | xhigh | research-level depth, large designs, correctness that is costly to get wrong |
+| 1 | simple | `claude-sonnet-5-6` | high | single-step work, short rewrites, small snippets |
+| 2 | moderate | `claude-sonnet-5-6` | xhigh | a few steps of reasoning, medium code with design choices |
+| 3 | hard | `claude-opus-5-6` | xhigh | multi-step reasoning, cross-component debugging, real trade-offs |
+| 4 | expert | `claude-fable-5-2` | xhigh | research-level depth, large designs, correctness that is costly to get wrong |
 
 Rules, in the order they apply:
 
@@ -92,7 +93,8 @@ Copy it, edit it, pass it with `--policy` or `Policy.load()`. A typo in the file
 
 **It fails open.** If Jev is unreachable, rate limited or not configured, an offline heuristic
 (word counts, code markers, English and Korean keyword lists) answers the same four questions and
-the decision records that a fallback happened. `--strict` turns that into an error instead.
+the decision records that a fallback happened. `route` and `run` print the reason, and `bench`
+counts the fallbacks and warns about them. `--strict` turns a fallback into an error instead.
 
 ## Quick start
 
@@ -113,10 +115,30 @@ pip install "token-saver[claude] @ git+https://github.com/minBuild/token-saver.g
 export ANTHROPIC_API_KEY=...
 
 token-saver run "Explain the difference between optimistic and pessimistic locking"
-# [token-saver] claude-sonnet-5-5 @ xhigh  (tier: moderate, classifier: jev)
+# [token-saver] claude-sonnet-5-6 @ xhigh  (tier: moderate, classifier: jev)
 # ...the answer, streamed...
-# [token-saver] answered by claude-sonnet-5-5  in 231 / out 612 tokens  cost $0.0066
+# [token-saver] answered by claude-sonnet-5-6  in 231 / out 612 tokens  cost $0.0066
 ```
+
+### Fully local
+
+Any server that speaks the System One API can do the judging. With [Ollama](https://ollama.com)
+0.40.4 or later and its `clef-flash` model (a 10.6 GB download):
+
+```bash
+ollama pull clef-flash
+token-saver route "Summarize this paragraph in one sentence: ..." \
+  --classifier system-one --base-url http://localhost:11434 --model clef-flash
+```
+
+- No API key is needed. If `TYPESAFE_API_KEY` is set, it is not sent to this server.
+- The prompt goes to `--base-url` and nowhere else for the judging. `run` still sends it to Claude.
+- `TYPESAFE_BASE_URL` and `TYPESAFE_DEFAULT_MODEL` can replace the two options. Both values are
+  required, so a forgotten one is an error, not a request to TypeSafe.
+- Results are reported under the model's own name and cost nothing in `bench`; `--classifier-price`
+  sets a price for a hosted model.
+- On an RTX 4070 with 12 GB, 39% of the model ran on the CPU. The first call took 63 seconds while
+  the model loaded and later ones about 0.3 seconds, so the timeout for this classifier is 120 seconds.
 
 As a library:
 
@@ -124,7 +146,7 @@ As a library:
 from token_saver import route
 
 decision = route("Translate to Korean: the meeting moved to Thursday 3 pm")
-decision.model, decision.effort, decision.tier   # ('claude-sonnet-5-5', 'high', 'simple')
+decision.model, decision.effort, decision.tier   # ('claude-sonnet-5-6', 'high', 'simple')
 decision.reasons                                  # ('difficulty 1.10 rounds to level 1 -> simple',)
 decision.signals.task_type_probabilities          # {'rewrite': 0.91, 'factual': 0.04, ...}
 ```
@@ -155,6 +177,7 @@ the outcome against a baseline of sending everything to one configuration.
 
 ```bash
 token-saver bench --classifier heuristic --markdown --out bench/results/heuristic.md
+token-saver bench --classifier system-one --base-url http://localhost:11434 --model clef-flash
 token-saver bench --classifier jev --fixtures bench/fixtures/jev.json --record --markdown --out bench/results/jev.md
 token-saver bench --classifier fixture --fixtures bench/fixtures/clef-flash.json   # replay, no network
 ```
@@ -163,7 +186,8 @@ token-saver bench --classifier fixture --fixtures bench/fixtures/clef-flash.json
 
 The heuristic is the offline fallback, not the product. Clef-flash is an open decision model that
 answers the same System One questions as Jev; it ran locally in Ollama on an RTX 4070 with 12 GB
-([heuristic report](bench/results/heuristic.md), [raw clef-flash answers](bench/fixtures/clef-flash.json)).
+([heuristic report](bench/results/heuristic.md), [clef-flash report](bench/results/clef-flash.md),
+[raw clef-flash answers](bench/fixtures/clef-flash.json)).
 
 | metric | heuristic | clef-flash, local |
 |---|---|---|
@@ -183,17 +207,20 @@ sign-ups in late September 2026 and this repository was built without a key.
 
 These are estimates, not measurements. Perfect routing means every prompt goes to its labelled tier.
 
-| routed by | estimated spend | saving vs everything on `claude-opus-5-5` |
+| routed by | estimated spend | saving vs everything on `claude-opus-5-6` |
 |---|---|---|
-| perfect routing | $0.73 | 9.1% |
-| clef-flash | $0.76 | 6.3% |
-| heuristic | $0.41 | 49.2% |
+| perfect routing | $0.65 | 19.2% |
+| clef-flash | $0.68 | 16.3% |
+| heuristic | $0.39 | 51.2% |
 
-An earlier version of this page gave the 49% as the result. It is not a saving to expect. The
-heuristic sent 24 of the 50 prompts to a cheaper tier than their label, and the estimate charges
-nothing for a worse answer. Following every label saves 9.1% with this ladder, because the expert
-tier costs 2.5 times as much per token as the baseline. A figure above the perfect-routing row means
-prompts were sent too low.
+The heuristic's 51% is not a saving to expect. It sent 24 of the 50 prompts to a cheaper tier than
+their label, and the estimate charges nothing for a worse answer. A figure above the perfect-routing
+row means prompts were sent too low, and `bench` now prints a warning when that happens. Following
+every label saves only 19.2%, because the expert tier costs twice as much per token as the baseline.
+
+An earlier version of this page gave 49% as the result. That was the heuristic on the previous ladder,
+which is still available as `--policy claude-5-5`. There, perfect routing saves 9.1% and clef-flash 6.3%
+against everything on `claude-opus-5-5`.
 
 What the estimate does and does not cover: it multiplies list prices (dated in
 [`pricing.py`](src/token_saver/pricing.py)) by a rough input token count plus an assumed 800
@@ -232,7 +259,8 @@ orders requests exactly by cost; 0 means it says nothing about cost.
   on its own, so "Hard: careful multi-step reasoning, debugging across components, or real
   trade-offs" works where "somewhat hard" would not.
 - **The policy is data.** Models, efforts, thresholds and bounds are YAML; the code only knows
-  that tiers are ordered. Pin `jev-1.13.0` instead of `jev-latest` once thresholds are tuned,
+  that tiers are ordered. `--policy` takes a file or the name of a built-in policy. Pin
+  `jev-1.13.0` instead of `jev-latest` once thresholds are tuned,
   because aliases move.
 - **Costing is honest or absent.** Unknown models have no price rather than a guessed one.
 - **Nothing in the test suite touches the network.** Jev is exercised through the real SDK
@@ -251,8 +279,9 @@ orders requests exactly by cost; 0 means it says nothing about cost.
   same data, so a clean check needs prompts typed after 29 December 2026.
 - The labels come from one person, who also wrote the level descriptions the models are asked to
   match. Agreement with someone else's labels could be lower.
-- Prompts are sent to TypeSafe for classification. Do not route text you cannot share with a
-  third party; the `sensitive` flag is a hint for your own logging, not a guard.
+- With Jev, prompts are sent to TypeSafe for classification. Do not route text you cannot share with
+  a third party, or classify it locally; the `sensitive` flag is a hint for your own logging, not a
+  guard.
 - The cheapest tier that *can* answer is not always the cheapest *per completed task*: a newer
   model at low effort sometimes beats a smaller one at high effort, and a cheap answer that needs
   a retry is not cheap. Measure with `run` on your own traffic before trusting the estimate.
@@ -271,16 +300,16 @@ ruff check src tests && ruff format --check src tests && mypy && pytest
 src/token_saver/
   signals.py          the four questions and the Signals dataclass
   confidence.py       TypeSafe's confidence formulas, for the heuristic and the tests
-  classifiers/        jev.py (live), heuristic.py (offline), fixture.py (record and replay)
+  classifiers/        jev.py, system_one.py (live), heuristic.py (offline), fixture.py (record and replay)
   policy.py           the ladder, its rules and the YAML loader
-  policies/default.yaml
+  policies/           default.yaml, and claude-5-5.yaml (the previous ladder)
   router.py           classifier + policy + fallback
   pricing.py          list prices and the cost estimate
   executor.py         run the decision on Claude
   bench.py, cli.py
 bench/prompts.jsonl   50 labelled prompts
 bench/fixtures/       recorded decision-model answers, for replay
-tests/                123 tests, all offline
+tests/                138 tests, all offline
 ```
 
 ## Roadmap

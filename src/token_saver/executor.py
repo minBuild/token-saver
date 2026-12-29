@@ -17,8 +17,18 @@ from token_saver.pricing import UnknownModelError, estimate_cost
 
 #: Models whose safety classifiers may decline a request. For these the API can re-run the
 #: request on a substitute model inside the same call when asked to (`fallbacks: "default"`).
+#: https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback lists them.
 FALLBACK_CAPABLE_MODELS = frozenset(
-    {"claude-fable-5-1", "claude-fable-5", "claude-opus-5-5", "claude-opus-5", "claude-sonnet-5-5"}
+    {
+        "claude-fable-5-2",
+        "claude-fable-5-1",
+        "claude-fable-5",
+        "claude-opus-5-6",
+        "claude-opus-5-5",
+        "claude-opus-5",
+        "claude-sonnet-5-6",
+        "claude-sonnet-5-5",
+    }
 )
 FALLBACK_BETA = "server-side-fallback-2026-07-01"
 DEFAULT_MAX_TOKENS = 16_000

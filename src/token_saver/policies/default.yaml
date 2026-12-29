@@ -12,19 +12,19 @@ tiers:
     effort: high
     note: one-line answers, small talk, lookups
   - name: simple
-    model: claude-sonnet-5-5       # $2 / $10
+    model: claude-sonnet-5-6       # $2 / $10
     effort: high
     note: single-step work, short rewrites, small snippets
   - name: moderate
-    model: claude-sonnet-5-5
+    model: claude-sonnet-5-6
     effort: xhigh
     note: a few steps of reasoning, medium code with design choices
   - name: hard
-    model: claude-opus-5-5         # $4 / $20
+    model: claude-opus-5-6         # $4 / $20
     effort: xhigh
     note: multi-step reasoning, cross-component debugging, real trade-offs
   - name: expert
-    model: claude-fable-5-1        # $10 / $50
+    model: claude-fable-5-2        # $8 / $40
     effort: xhigh
     note: research-level depth, large designs, correctness that is costly to get wrong
 
@@ -32,7 +32,9 @@ difficulty:
   levels: [trivial, simple, moderate, hard, expert]
 
 rules:
-  # Jev is unsure how hard this is: one tier up is cheaper than a wrong answer.
+  # The model is unsure how hard this is: one tier up is cheaper than a wrong answer.
+  # Prompts typed inside a coding session trigger this too often; the README's limitations have
+  # the numbers. For those, try a copy of this file without the low_confidence block.
   low_confidence:
     below: 0.35
     escalate_by: 1

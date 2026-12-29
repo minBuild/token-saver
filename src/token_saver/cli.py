@@ -10,8 +10,6 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any, cast
 
-from typesafe_sdk.constants import DEFAULT_MODEL
-
 from token_saver import __version__
 from token_saver.bench import (
     DEFAULT_BASELINE_EFFORT,
@@ -21,13 +19,20 @@ from token_saver.bench import (
     run_bench,
 )
 from token_saver.classifiers import ClassifierError
-from token_saver.classifiers.jev import DEFAULT_TIMEOUT_SECONDS
 from token_saver.executor import DEFAULT_MAX_TOKENS, ClaudeExecutor, ExecutorError, RunResult
-from token_saver.policy import EFFORTS, Decision, Effort, Policy, PolicyError
+from token_saver.policy import (
+    BUILTIN_POLICIES,
+    EFFORTS,
+    Decision,
+    Effort,
+    Policy,
+    PolicyError,
+)
 from token_saver.pricing import UnknownModelError
 from token_saver.router import CLASSIFIER_CHOICES, Router
 
 DEFAULT_DATASET = Path("bench/prompts.jsonl")
+POLICY_HELP = f"routing policy YAML, or a built-in one: {', '.join(BUILTIN_POLICIES)}"
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -39,20 +44,31 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("-v", "--verbose", action="store_true", help="log classifier fallbacks")
 
     common = argparse.ArgumentParser(add_help=False)
-    common.add_argument("--policy", type=Path, metavar="FILE", help="routing policy YAML")
+    common.add_argument("--policy", metavar="FILE|NAME", help=POLICY_HELP)
     common.add_argument(
         "--classifier",
         choices=CLASSIFIER_CHOICES,
         default="auto",
-        help="auto picks jev when TYPESAFE_API_KEY is set, else heuristic (default: auto)",
+        help="auto picks jev when TYPESAFE_API_KEY is set, else heuristic (default: auto); "
+        "system-one asks the server at --base-url and needs no key",
     )
-    common.add_argument("--fixtures", type=Path, metavar="FILE", help="recorded Jev responses")
+    common.add_argument("--fixtures", type=Path, metavar="FILE", help="recorded model responses")
     common.add_argument(
-        "--record", action="store_true", help="record live Jev answers into --fixtures"
+        "--record", action="store_true", help="record live model answers into --fixtures"
     )
-    common.add_argument("--model", default=DEFAULT_MODEL, help="Jev model or alias")
     common.add_argument(
-        "--timeout", type=float, default=DEFAULT_TIMEOUT_SECONDS, help="Jev timeout in seconds"
+        "--model",
+        help="decision model (default: TYPESAFE_DEFAULT_MODEL, then jev-latest for jev)",
+    )
+    common.add_argument(
+        "--base-url",
+        metavar="URL",
+        help="System One server for --classifier system-one (default: TYPESAFE_BASE_URL)",
+    )
+    common.add_argument(
+        "--timeout",
+        type=float,
+        help="seconds to wait for the classifier (default: 3 for jev, 120 for system-one)",
     )
     common.add_argument(
         "--strict", action="store_true", help="fail instead of falling back to the heuristic"
@@ -89,11 +105,18 @@ def build_parser() -> argparse.ArgumentParser:
         default=DEFAULT_OUTPUT_TOKENS,
         help="assumed output tokens per request for the cost estimate",
     )
+    bench.add_argument(
+        "--classifier-price",
+        type=float,
+        metavar="USD",
+        help="classifier price per million input tokens (default: Jev's list price for Jev "
+        "models, 0 for any other)",
+    )
     bench.add_argument("--markdown", action="store_true", help="print a Markdown report")
     bench.add_argument("--out", type=Path, metavar="FILE", help="also write the report here")
 
     policy = subparsers.add_parser("policy", help="show the routing ladder")
-    policy.add_argument("--policy", type=Path, metavar="FILE", help="routing policy YAML")
+    policy.add_argument("--policy", metavar="FILE|NAME", help=POLICY_HELP)
     policy.add_argument("--json", action="store_true", help="print JSON instead of text")
 
     return parser
@@ -126,8 +149,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 1
 
 
-def _load_policy(path: Path | None) -> Policy:
-    return Policy.load(path) if path is not None else Policy.default()
+def _load_policy(source: str | None) -> Policy:
+    if source is None:
+        return Policy.default()
+    if source in BUILTIN_POLICIES and not Path(source).exists():
+        return Policy.builtin(source)
+    return Policy.load(source)
 
 
 def _build_router(args: argparse.Namespace) -> Router:
@@ -137,6 +164,7 @@ def _build_router(args: argparse.Namespace) -> Router:
         fixtures=args.fixtures,
         record=args.record,
         model=args.model,
+        base_url=args.base_url,
         timeout=args.timeout,
         strict=args.strict,
     )
@@ -175,9 +203,11 @@ def _run(args: argparse.Namespace) -> int:
         return 1 if result.refused else 0
 
     # The answer goes to stdout; routing and usage notes go to stderr so the answer pipes cleanly.
+    signals = decision.signals
+    fallback = f", fallback: {signals.fallback_reason}" if signals.fallback_reason else ""
     print(
         f"[token-saver] {decision.model} @ {decision.effort}  "
-        f"(tier: {decision.tier}, classifier: {decision.signals.source})",
+        f"(tier: {decision.tier}, classifier: {signals.source}{fallback})",
         file=sys.stderr,
     )
     streaming = not args.no_stream
@@ -203,6 +233,7 @@ def _bench(args: argparse.Namespace) -> int:
             baseline_model=args.baseline_model,
             baseline_effort=cast(Effort, args.baseline_effort),
             output_tokens=args.output_tokens,
+            classifier_price=args.classifier_price,
         )
     if args.json:
         text = json.dumps(report.to_dict(), ensure_ascii=False, indent=2)
@@ -297,22 +328,23 @@ def format_policy(policy: Policy) -> str:
 def format_report_summary(report: dict[str, Any]) -> str:
     latency = report["mean_latency_ms"]
     sources = ", ".join(f"{k} x{v}" for k, v in sorted(report["sources"].items()))
-    return "\n".join(
-        [
-            f"prompts            {report['size']}  ({sources})",
-            f"exact tier match   {report['exact_rate']:.0%}",
-            f"within one tier    {report['within_one_rate']:.0%}",
-            f"claude spend       ${report['routed_cost']:.4f} routed vs "
-            f"${report['baseline_cost']:.4f} baseline "
-            f"({report['baseline']['model']} @ {report['baseline']['effort']})",
-            f"classifier spend   ${report['classifier_cost']:.6f}",
-            f"savings            {report['savings']:.1%}",
-            f"classifier latency {latency:.1f} ms"
-            if latency is not None
-            else "classifier latency n/a",
-            f"fallbacks          {report['fallbacks']}",
-        ]
-    )
+    lines = [
+        f"prompts            {report['size']}  ({sources})",
+        f"exact tier match   {report['exact_rate']:.0%}",
+        f"within one tier    {report['within_one_rate']:.0%}",
+        f"routed off label   {report['routed_below']} below, {report['routed_above']} above",
+        f"baseline           everything on {report['baseline']['model']} @ "
+        f"{report['baseline']['effort']}, ${report['baseline_cost']:.4f}",
+        f"claude spend       ${report['routed_cost']:.4f} estimated, "
+        f"${report['perfect_cost']:.4f} with perfect routing",
+        f"classifier spend   ${report['classifier_cost']:.6f}",
+        f"savings            {report['savings']:.1%} estimated, "
+        f"{report['perfect_savings']:.1%} with perfect routing",
+        f"classifier latency {latency:.1f} ms" if latency is not None else "classifier latency n/a",
+        f"fallbacks          {report['fallbacks']}",
+    ]
+    lines += [f"warning: {note}" for note in report["warnings"]]
+    return "\n".join(lines)
 
 
 def _tolerate_console_encoding() -> None:

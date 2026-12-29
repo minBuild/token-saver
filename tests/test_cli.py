@@ -61,11 +61,40 @@ def test_policy_command_shows_the_ladder(capsys):
     assert main(["policy"]) == 0
     out = capsys.readouterr().out
     assert "level 0  trivial   claude-haiku-5-5 @ high" in out
-    assert "level 4  expert    claude-fable-5-1 @ xhigh" in out
+    assert "level 4  expert    claude-fable-5-2 @ xhigh" in out
     assert "deep reasoning  > 0.7: at least hard" in out
 
     assert main(["policy", "--json"]) == 0
     assert json.loads(capsys.readouterr().out)["tiers"][0]["name"] == "trivial"
+
+
+def test_a_built_in_policy_can_be_named(capsys):
+    assert main(["policy", "--policy", "claude-5-5"]) == 0
+    assert "level 4  expert    claude-fable-5-1 @ xhigh" in capsys.readouterr().out
+    assert main(["policy", "--policy", "no-such-policy"]) == 1
+    assert "no-such-policy" in capsys.readouterr().err
+
+
+def test_system_one_says_what_is_missing(monkeypatch, capsys):
+    monkeypatch.delenv("TYPESAFE_BASE_URL", raising=False)
+    monkeypatch.delenv("TYPESAFE_DEFAULT_MODEL", raising=False)
+    assert main(["route", "hi", "--classifier", "system-one"]) == 1
+    assert "--model" in capsys.readouterr().err
+    assert main(["route", "hi", "--classifier", "system-one", "--model", "clef-flash"]) == 1
+    assert "--base-url" in capsys.readouterr().err
+
+
+def test_bench_shows_fallbacks_when_the_server_does_not_answer(tmp_path, capsys):
+    dataset = tmp_path / "prompts.jsonl"
+    dataset.write_text('{"id": "a", "prompt": "hi", "expected": "trivial"}\n', encoding="utf-8")
+    argv = ["bench", "--dataset", str(dataset), "--classifier", "system-one"]
+    argv += ["--base-url", "http://[::1]:9", "--model", "clef-flash", "--timeout", "0.2"]
+    assert main(argv) == 0
+    out = capsys.readouterr().out
+    assert "fallbacks          1" in out
+    assert "warning: 1 of 1 prompts fell back to the heuristic" in out
+    assert main([*argv, "--strict"]) == 1
+    assert "clef-flash request failed" in capsys.readouterr().err
 
 
 def test_bench_reports_in_three_formats(tmp_path, capsys):
@@ -142,6 +171,13 @@ def test_run_streams_the_answer_and_reports_usage_on_stderr(monkeypatch, capsys)
         in captured.err
     )
     assert "answered by claude-haiku-5-5  in 10 / out 5 tokens  cost $0.0001" in captured.err
+
+
+def test_run_says_when_the_heuristic_stood_in(monkeypatch, capsys):
+    monkeypatch.setattr("token_saver.cli.ClaudeExecutor", FakeExecutor)
+    argv = ["run", "hi", "--classifier", "system-one", "--base-url", "http://[::1]:9"]
+    assert main([*argv, "--model", "clef-flash", "--timeout", "0.2"]) == 0
+    assert "classifier: heuristic, fallback: clef-flash request failed" in capsys.readouterr().err
 
 
 def test_run_can_print_json_and_flags_refusals(monkeypatch, capsys):

@@ -7,12 +7,14 @@
 프롬프트마다 **그 일을 감당할 수 있는 가장 싼 Claude 모델과 effort 수준**을 골라 줍니다.
 판단은 TypeSafe의 System One 결정 모델인 [Jev](https://docs.typesafe.ai)가 한 번의 호출로
 수백 밀리초 안에, 1센트의 수백분의 1 비용으로 내리고, 실제 작업은 Claude가 알맞은 크기로 합니다.
+Jev 대신 내 컴퓨터에서 도는 공개 결정 모델을 쓸 수도 있습니다. 키가 필요 없고 프롬프트가 밖으로 나가지
+않습니다([완전히 로컬로](#완전히-로컬로)).
 
 [English README](README.md)
 
 ```text
 $ token-saver route "Design a rate limiter for a public API across 12 regions and compare token bucket vs sliding window"
-claude-opus-5-5 @ xhigh  (tier: hard)
+claude-opus-5-6 @ xhigh  (tier: hard)
   task        analysis  (confidence 0.37)
   difficulty  2.70 -> level 3  (confidence 0.75)
   reasoning   0.80   sensitive 0.05
@@ -21,14 +23,14 @@ claude-opus-5-5 @ xhigh  (tier: hard)
               task type analysis confidence 0.37 < 0.5 -> floors and ceilings skipped
 
 $ token-saver route "이 문장을 영어로 번역해줘: 회의는 목요일 오후 3시로 변경되었습니다."
-claude-sonnet-5-5 @ high  (tier: simple)
+claude-sonnet-5-6 @ high  (tier: simple)
   ...
 ```
 
 ## 왜 만들었나
 
-대부분의 Claude 연동은 모델 하나, effort 하나를 모든 요청에 씁니다. "안녕"도 "멀티 리전 결제
-시스템 설계"도 똑같이 Opus에 xhigh로 갑니다. 이제 effort는 모든 현행 모델에서 API 파라미터
+모델 하나, effort 하나를 모든 요청에 쓰면 "안녕"도 "멀티 리전 결제 시스템 설계"도 똑같이
+처리됩니다. 이제 effort는 모든 현행 모델에서 API 파라미터
 (`output_config.effort`, `low`부터 `max`까지)로 열려 있으니, "충분히 싼 설정"은 모델과 사고
 깊이라는 두 축의 선택이 되었습니다.
 
@@ -44,12 +46,12 @@ LiteLLM의 auto-router 벤치마크에서는 Haiku 4.5 분류기보다 5배 빠�
 
 ```mermaid
 flowchart LR
-    P[프롬프트] --> J["Jev (System One)<br/>질문 4개, 호출 1번"]
+    P[프롬프트] --> J["Jev 또는 로컬 모델 (System One)<br/>질문 4개, 호출 1번"]
     J --> S["Signals<br/>작업 유형 · 난이도 0-4<br/>깊은 추론 · 민감정보"]
     S --> R["정책 사다리<br/>default.yaml"]
     R --> D["Decision<br/>model + effort + 이유"]
     D -. 선택 .-> C["Claude<br/>output_config.effort"]
-    J -. 장애, 키 없음 .-> H[오프라인 휴리스틱]
+    J -. 장애, Jev 키 없음 .-> H[오프라인 휴리스틱]
     H --> S
 ```
 
@@ -69,10 +71,10 @@ flowchart LR
 | 단계 | 티어 | 모델 | effort | 용도 |
 |---|---|---|---|---|
 | 0 | trivial | `claude-haiku-5-5` | high | 한 줄 답, 잡담, 단순 조회 |
-| 1 | simple | `claude-sonnet-5-5` | high | 한 단계짜리 작업, 짧은 교정, 작은 코드 조각 |
-| 2 | moderate | `claude-sonnet-5-5` | xhigh | 몇 단계의 추론, 설계 판단이 들어가는 중간 크기 코드 |
-| 3 | hard | `claude-opus-5-5` | xhigh | 다단계 추론, 컴포넌트를 넘나드는 디버깅, 실제 트레이드오프 |
-| 4 | expert | `claude-fable-5-1` | xhigh | 연구 수준의 깊이, 큰 설계, 틀리면 비싼 정확성 |
+| 1 | simple | `claude-sonnet-5-6` | high | 한 단계짜리 작업, 짧은 교정, 작은 코드 조각 |
+| 2 | moderate | `claude-sonnet-5-6` | xhigh | 몇 단계의 추론, 설계 판단이 들어가는 중간 크기 코드 |
+| 3 | hard | `claude-opus-5-6` | xhigh | 다단계 추론, 컴포넌트를 넘나드는 디버깅, 실제 트레이드오프 |
+| 4 | expert | `claude-fable-5-2` | xhigh | 연구 수준의 깊이, 큰 설계, 틀리면 비싼 정확성 |
 
 규칙은 이 순서로 적용됩니다.
 
@@ -89,7 +91,8 @@ flowchart LR
 
 **장애 시에는 열린 쪽으로 실패합니다.** Jev에 닿지 않거나, 레이트 리밋에 걸리거나, 키가 없으면
 오프라인 휴리스틱(단어 수, 코드 표식, 영어·한국어 키워드 목록)이 같은 네 질문에 답하고, Decision에
-폴백이 일어났다는 사실이 기록됩니다. `--strict`를 주면 대신 오류를 냅니다.
+폴백이 일어났다는 사실이 기록됩니다. `route`와 `run`은 이유를 출력하고, `bench`는 폴백 횟수를 세어
+경고합니다. `--strict`를 주면 대신 오류를 냅니다.
 
 ## 빠른 시작
 
@@ -110,10 +113,30 @@ pip install "token-saver[claude] @ git+https://github.com/minBuild/token-saver.g
 export ANTHROPIC_API_KEY=...
 
 token-saver run "낙관적 잠금과 비관적 잠금의 차이를 설명해줘"
-# [token-saver] claude-sonnet-5-5 @ xhigh  (tier: moderate, classifier: jev)
+# [token-saver] claude-sonnet-5-6 @ xhigh  (tier: moderate, classifier: jev)
 # ...답이 스트리밍으로 출력...
-# [token-saver] answered by claude-sonnet-5-5  in 231 / out 612 tokens  cost $0.0066
+# [token-saver] answered by claude-sonnet-5-6  in 231 / out 612 tokens  cost $0.0066
 ```
+
+### 완전히 로컬로
+
+System One API로 답하는 서버라면 어떤 것이든 판단을 맡길 수 있습니다. [Ollama](https://ollama.com)
+0.40.4 이상과 `clef-flash` 모델(10.6GB)을 쓰는 예입니다.
+
+```bash
+ollama pull clef-flash
+token-saver route "이 문단을 한 문장으로 요약해줘: ..." \
+  --classifier system-one --base-url http://localhost:11434 --model clef-flash
+```
+
+- API 키가 필요 없습니다. `TYPESAFE_API_KEY`가 설정돼 있어도 이 서버로는 보내지 않습니다.
+- 판단할 때 프롬프트는 `--base-url`로만 갑니다. `run`은 답을 받으려고 Claude에도 보냅니다.
+- 두 옵션 대신 `TYPESAFE_BASE_URL`과 `TYPESAFE_DEFAULT_MODEL`을 써도 됩니다. 둘 다 필수라서, 하나를
+  빠뜨리면 TypeSafe로 요청이 가는 대신 오류가 납니다.
+- 결과는 모델 이름으로 표시되고 `bench`에서 비용은 0입니다. 유료로 호스팅된 모델이라면
+  `--classifier-price`로 단가를 넣습니다.
+- RTX 4070 12GB에서는 모델의 39%가 CPU에서 돌았습니다. 첫 호출은 모델을 올리느라 63초, 그 뒤로는 약
+  0.3초가 걸렸습니다. 그래서 이 분류기의 제한 시간은 120초입니다.
 
 라이브러리로 쓸 때:
 
@@ -121,7 +144,7 @@ token-saver run "낙관적 잠금과 비관적 잠금의 차이를 설명해줘"
 from token_saver import route
 
 decision = route("Translate to Korean: the meeting moved to Thursday 3 pm")
-decision.model, decision.effort, decision.tier   # ('claude-sonnet-5-5', 'high', 'simple')
+decision.model, decision.effort, decision.tier   # ('claude-sonnet-5-6', 'high', 'simple')
 decision.reasons                                  # ('difficulty 1.10 rounds to level 1 -> simple',)
 decision.signals.task_type_probabilities          # {'rewrite': 0.91, 'factual': 0.04, ...}
 ```
@@ -151,6 +174,7 @@ result.model, result.input_tokens, result.output_tokens, result.cost_usd
 
 ```bash
 token-saver bench --classifier heuristic --markdown --out bench/results/heuristic.md
+token-saver bench --classifier system-one --base-url http://localhost:11434 --model clef-flash
 token-saver bench --classifier jev --fixtures bench/fixtures/jev.json --record --markdown --out bench/results/jev.md
 token-saver bench --classifier fixture --fixtures bench/fixtures/clef-flash.json   # 재생, 네트워크 없음
 ```
@@ -159,7 +183,8 @@ token-saver bench --classifier fixture --fixtures bench/fixtures/clef-flash.json
 
 휴리스틱은 제품이 아니라 오프라인 폴백입니다. Clef-flash는 Jev와 같은 System One 질문에 답하는 공개
 결정 모델이고, RTX 4070 12GB에서 Ollama로 로컬 실행했습니다
-([휴리스틱 리포트](bench/results/heuristic.md), [clef-flash 원답](bench/fixtures/clef-flash.json)).
+([휴리스틱 리포트](bench/results/heuristic.md), [clef-flash 리포트](bench/results/clef-flash.md),
+[clef-flash 원답](bench/fixtures/clef-flash.json)).
 
 | 지표 | 휴리스틱 | clef-flash, 로컬 |
 |---|---|---|
@@ -179,16 +204,20 @@ token-saver bench --classifier fixture --fixtures bench/fixtures/clef-flash.json
 
 아래는 실측이 아니라 추정입니다. 완벽한 라우팅은 모든 프롬프트를 라벨대로 보낸 경우입니다.
 
-| 라우팅한 쪽 | 추정 비용 | 전부 `claude-opus-5-5`로 보낼 때 대비 절감 |
+| 라우팅한 쪽 | 추정 비용 | 전부 `claude-opus-5-6`으로 보낼 때 대비 절감 |
 |---|---|---|
-| 완벽한 라우팅 | $0.73 | 9.1% |
-| clef-flash | $0.76 | 6.3% |
-| 휴리스틱 | $0.41 | 49.2% |
+| 완벽한 라우팅 | $0.65 | 19.2% |
+| clef-flash | $0.68 | 16.3% |
+| 휴리스틱 | $0.39 | 51.2% |
 
-이 페이지의 이전 버전은 49%를 결과로 적었습니다. 기대할 수 있는 절감이 아닙니다. 휴리스틱은 50개 중
-24개를 라벨보다 싼 티어로 보냈고, 추정은 답이 나빠진 값을 계산하지 않습니다. 이 사다리에서는 라벨을
-전부 따라도 9.1%만 줄어듭니다. expert 티어의 토큰 단가가 기준선의 2.5배이기 때문입니다. 완벽한
-라우팅보다 큰 절감률은 프롬프트를 너무 낮게 보냈다는 뜻입니다.
+휴리스틱의 51%는 기대할 수 있는 절감이 아닙니다. 50개 중 24개를 라벨보다 싼 티어로 보냈고, 추정은 답이
+나빠진 값을 계산하지 않습니다. 완벽한 라우팅보다 큰 절감률은 프롬프트를 너무 낮게 보냈다는 뜻이고,
+이제 `bench`가 그럴 때 경고를 출력합니다. 라벨을 전부 따라도 19.2%만 줄어드는 이유는 expert 티어의
+토큰 단가가 기준선의 2배이기 때문입니다.
+
+이 페이지의 이전 버전은 49%를 결과로 적었습니다. 이전 사다리에서 휴리스틱이 낸 값입니다. 그 사다리는
+`--policy claude-5-5`로 계속 쓸 수 있고, 전부 `claude-opus-5-5`로 보낼 때와 비교하면 완벽한 라우팅은
+9.1%, clef-flash는 6.3%를 줄입니다.
 
 추정이 다루는 것과 다루지 않는 것: [`pricing.py`](src/token_saver/pricing.py)에 날짜와 함께
 적힌 정가에, 대략적인 입력 토큰 수와 요청당 800 출력 토큰 가정을 곱합니다. 캐시된 토큰은 입력
@@ -223,8 +252,8 @@ token-saver bench --classifier fixture --fixtures bench/fixtures/clef-flash.json
 - **단계는 정도가 아니라 상황으로 씁니다.** score 질문은 각 단계 설명을 독립적으로 대조하므로
   "조금 어려움"보다 "Hard: 다단계 추론, 컴포넌트를 넘나드는 디버깅, 실제 트레이드오프"가 잘 맞습니다.
 - **정책은 데이터입니다.** 모델, effort, 임계값, 바닥·천장은 YAML이고 코드는 티어가 순서를 갖는다는
-  것만 압니다. 임계값을 튜닝한 뒤에는 `jev-latest` 대신 `jev-1.13.0`처럼 버전을 고정하세요.
-  별칭은 움직입니다.
+  것만 압니다. `--policy`에는 파일이나 내장 정책 이름을 넣습니다. 임계값을 튜닝한 뒤에는 `jev-latest`
+  대신 `jev-1.13.0`처럼 버전을 고정하세요. 별칭은 움직입니다.
 - **비용은 정직하거나 없습니다.** 모르는 모델은 추측값 대신 가격 없음으로 처리합니다.
 - **테스트는 네트워크를 전혀 쓰지 않습니다.** Jev는 실제 SDK 클라이언트에 `httpx2.MockTransport`를
   꽂아 검증하고, Claude는 가짜 클라이언트로 검증합니다.
@@ -241,8 +270,8 @@ token-saver bench --classifier fixture --fixtures bench/fixtures/clef-flash.json
   찾은 문제라, 제대로 확인하려면 2026년 12월 29일 이후에 입력한 프롬프트가 필요합니다.
 - 라벨을 붙인 사람과 모델이 대조하는 단계 설명을 쓴 사람이 같습니다. 다른 사람이 붙인 라벨과는 일치율이
   더 낮을 수 있습니다.
-- 프롬프트가 분류를 위해 TypeSafe로 전송됩니다. 제3자와 공유할 수 없는 텍스트는 라우팅하지 마세요.
-  `sensitive` 플래그는 로깅용 힌트이지 방어막이 아닙니다.
+- Jev를 쓰면 프롬프트가 분류를 위해 TypeSafe로 전송됩니다. 제3자와 공유할 수 없는 텍스트는
+  라우팅하지 말거나 로컬 모델로 분류하세요. `sensitive` 플래그는 로깅용 힌트이지 방어막이 아닙니다.
 - 답할 수 *있는* 가장 싼 티어가 *완료된 작업당* 가장 싼 것은 아닙니다. 더 새로운 모델의 낮은
   effort가 더 작은 모델의 높은 effort보다 나을 때가 있고, 재시도가 필요한 싼 답은 싸지 않습니다.
   추정을 믿기 전에 `run`으로 실제 트래픽에서 측정하세요.
@@ -260,16 +289,16 @@ ruff check src tests && ruff format --check src tests && mypy && pytest
 src/token_saver/
   signals.py          질문 네 개와 Signals 데이터클래스
   confidence.py       TypeSafe의 confidence 공식 (휴리스틱과 테스트용)
-  classifiers/        jev.py (실호출), heuristic.py (오프라인), fixture.py (기록·재생)
+  classifiers/        jev.py, system_one.py (실호출), heuristic.py (오프라인), fixture.py (기록·재생)
   policy.py           사다리, 규칙, YAML 로더
-  policies/default.yaml
+  policies/           default.yaml, claude-5-5.yaml (이전 사다리)
   router.py           분류기 + 정책 + 폴백
   pricing.py          정가표와 비용 추정
   executor.py         Decision대로 Claude 실행
   bench.py, cli.py
 bench/prompts.jsonl   라벨링된 프롬프트 50개
 bench/fixtures/       재생용으로 기록한 결정 모델의 답
-tests/                테스트 123개, 전부 오프라인
+tests/                테스트 138개, 전부 오프라인
 ```
 
 ## 로드맵

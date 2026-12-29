@@ -15,4 +15,4 @@ def test_the_module_docstring_example_holds(monkeypatch):
         "Design a rate limiter for a public API across 12 regions "
         "and compare token bucket vs sliding window"
     )
-    assert (decision.model, decision.effort, decision.tier) == ("claude-opus-5-5", "xhigh", "hard")
+    assert (decision.model, decision.effort, decision.tier) == ("claude-opus-5-6", "xhigh", "hard")

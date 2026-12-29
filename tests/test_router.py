@@ -9,6 +9,7 @@ from token_saver.classifiers import (
     FixtureStore,
     HeuristicClassifier,
     JevClassifier,
+    SystemOneClassifier,
 )
 from token_saver.policy import Policy
 from token_saver.router import Router, route
@@ -39,7 +40,7 @@ def test_routes_with_the_preferred_classifier():
     stub = StubClassifier(make_signals(task_type="analysis", difficulty=3.0, source="stub"))
     decision = Router(stub).route("Compare the two designs")
     assert decision.tier == "hard"
-    assert decision.model == "claude-opus-5-5"
+    assert decision.model == "claude-opus-5-6"
     assert decision.signals.source == "stub"
     assert decision.signals.fallback_reason is None
 
@@ -103,6 +104,20 @@ def test_from_env_picks_jev_with_an_api_key(monkeypatch):
     assert isinstance(router.classifier, JevClassifier)
     assert router.classifier.model == "jev-1.13.0"
     router.close()
+
+
+def test_from_env_builds_a_system_one_classifier_without_an_api_key(monkeypatch):
+    for name in ("TYPESAFE_API_KEY", "TYPESAFE_BASE_URL", "TYPESAFE_DEFAULT_MODEL"):
+        monkeypatch.delenv(name, raising=False)
+    router = Router.from_env(
+        classifier="system-one", base_url="http://localhost:11434", model="clef-flash"
+    )
+    assert isinstance(router.classifier, SystemOneClassifier)
+    assert router.classifier.name == "clef-flash"
+    router.close()
+
+    with pytest.raises(ValueError, match="needs the system-one classifier"):
+        Router.from_env(classifier="heuristic", base_url="http://localhost:11434")
 
 
 def test_from_env_can_force_jev_or_fixtures(monkeypatch, tmp_path):

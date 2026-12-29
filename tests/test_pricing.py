@@ -1,10 +1,11 @@
 import pytest
 
-from token_saver.policy import Policy
+from token_saver.policy import BUILTIN_POLICIES, Policy
 from token_saver.pricing import (
     PRICES,
     Price,
     UnknownModelError,
+    classifier_cost,
     estimate_cost,
     estimate_tokens,
     jev_cost,
@@ -13,9 +14,10 @@ from token_saver.pricing import (
 )
 
 
-def test_every_model_in_the_default_policy_has_a_price():
-    for tier in Policy.default().tiers:
-        assert tier.model in PRICES
+def test_every_model_in_the_built_in_policies_has_a_price():
+    for name in BUILTIN_POLICIES:
+        for tier in Policy.builtin(name).tiers:
+            assert tier.model in PRICES
 
 
 def test_cost_is_list_price_times_tokens():
@@ -32,7 +34,7 @@ def test_the_current_models_have_the_official_list_prices():
 
 
 def test_the_ladder_gets_cheaper_as_it_goes_down():
-    ladder = ["claude-fable-5-1", "claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"]
+    ladder = ["claude-fable-5-2", "claude-opus-5-6", "claude-sonnet-5-6", "claude-haiku-5-5"]
     costs = [estimate_cost(model, 1_000, 1_000) for model in ladder]
     assert costs == sorted(costs, reverse=True)
 
@@ -42,6 +44,13 @@ def test_jev_is_a_rounding_error_next_to_the_calls_it_routes():
     # Cheaper than even the cheapest tier, and under 1% of a short Sonnet call.
     assert jev_cost(200) < estimate_cost("claude-haiku-5-5", 200, 1)
     assert jev_cost(200) < estimate_cost("claude-sonnet-5-5", 200, 300) / 100
+
+
+def test_only_jev_is_billed_unless_a_classifier_price_is_given():
+    assert classifier_cost("jev-1.13.0", 1_000_000) == pytest.approx(0.042)
+    assert classifier_cost("clef-flash", 1_000_000) == 0.0
+    assert classifier_cost("clef-flash", 1_000_000, price=0.038) == pytest.approx(0.038)
+    assert classifier_cost(None, None) == classifier_cost("jev-latest", 0, price=1.0) == 0.0
 
 
 def test_unknown_models_can_be_registered():

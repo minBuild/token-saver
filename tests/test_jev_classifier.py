@@ -59,6 +59,15 @@ def test_a_pinned_model_version_is_sent_as_is():
     assert seen["model"] == "jev-1.13.0"
 
 
+def test_the_default_model_variable_is_honoured(monkeypatch):
+    monkeypatch.setenv("TYPESAFE_DEFAULT_MODEL", "jev-1.16.0")
+    client = make_client(lambda request: httpx2.Response(500))
+    assert JevClassifier(client).model == "jev-1.16.0"
+    assert JevClassifier(client, model="jev-1.13.0").model == "jev-1.13.0"
+    monkeypatch.setenv("TYPESAFE_DEFAULT_MODEL", "  ")
+    assert JevClassifier(client).model == "jev-latest"
+
+
 def test_api_errors_become_classifier_errors():
     def handler(request: httpx2.Request) -> httpx2.Response:
         return httpx2.Response(401, json={"detail": "Invalid API key"})

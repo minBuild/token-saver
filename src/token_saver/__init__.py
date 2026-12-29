@@ -6,7 +6,7 @@
 ...     "and compare token bucket vs sliding window"
 ... )
 >>> decision.model, decision.effort, decision.tier
-('claude-opus-5-5', 'xhigh', 'hard')
+('claude-opus-5-6', 'xhigh', 'hard')
 """
 
 from token_saver.policy import Decision, Policy, Tier

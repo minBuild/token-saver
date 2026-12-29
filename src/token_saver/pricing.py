@@ -77,6 +77,20 @@ def jev_cost(input_tokens: int) -> float:
     return input_tokens * JEV_INPUT_PRICE / 1_000_000
 
 
+def classifier_cost(
+    model: str | None, input_tokens: int | None, *, price: float | None = None
+) -> float:
+    """USD for one classification: Jev's list price for Jev models, zero for any other model.
+
+    ``price`` (USD per million input tokens) overrides both, for a hosted model that is not Jev.
+    """
+    if not input_tokens:
+        return 0.0
+    if price is not None:
+        return input_tokens * price / 1_000_000
+    return jev_cost(input_tokens) if model is not None and model.startswith("jev") else 0.0
+
+
 def estimate_tokens(text: str) -> int:
     """A rough token count for sizing estimates, not for billing.
 
