@@ -92,28 +92,32 @@ first-class API knob (`output_config.effort`, `low` to `max`) on every current m
 dimensions: which model, and how hard it should think.
 
 The bundled policies start from a judgement of the prompt. Making it with an LLM classifier costs a full
-model call per prompt. [Jev](https://docs.typesafe.ai), TypeSafe's System One decision model, is built for
-this kind of decision: instead of generating text it answers typed questions (a choice with a
-probability per option, a score on described levels, a yes/no probability) in one request.
-In LiteLLM's auto-router benchmark it classified prompts 5x faster than Haiku 4.5 at 4% of the
-cost, with higher agreement with the labels ([vendor-run benchmark](https://docs.litellm.ai/blog/jev-auto-router-benchmark),
-80 prompts, so read it as an indication rather than a result). Jev bills $0.042 per million
-input tokens; a classification of a typical prompt costs well under a thousandth of a cent.
-An open decision model on your own machine can take Jev's place, with no key and no prompt leaving the
-machine ([fully local](#fully-local)).
+model call per prompt. A System One decision model is built for this kind of decision: instead of
+generating text it answers typed questions (a choice with a probability per option, a score on described
+levels, a yes/no probability) in one request. Two of them can be used here:
+
+- **Clef-flash**, an open-weight model from Cloudflare, runs on your own machine
+  ([fully local](#fully-local)): no key, no cost per call, and nothing leaves the machine for the judging.
+  The classifier results and the routed runs below were made with it.
+- **[Jev](https://docs.typesafe.ai)**, TypeSafe's hosted model, needs an API key, and every prompt is sent
+  to TypeSafe. It bills $0.042 per million input tokens, about $0.00003 for a prompt like the ones in the
+  benchmark. It has not been measured here. In LiteLLM's auto-router benchmark it classified prompts 5x
+  faster than Haiku 4.5 at 4% of the cost, with higher agreement with the labels
+  ([vendor-run benchmark](https://docs.litellm.ai/blog/jev-auto-router-benchmark), 80 prompts, so read it
+  as an indication rather than a result).
 
 ```mermaid
 flowchart LR
-    P[prompt] --> J["Jev or a local model (System One)<br/>4 typed questions, 1 call"]
+    P[prompt] --> J["Clef-flash on your machine, or Jev<br/>4 typed questions, 1 call"]
     J --> S["Signals<br/>task type · difficulty 0-4<br/>deep reasoning · sensitive"]
     S --> R["Policy ladder<br/>default.yaml"]
     R --> D["Decision<br/>model + effort + reasons"]
     D -. optional .-> C["Claude<br/>output_config.effort"]
-    J -. unreachable, no key for Jev .-> H[offline heuristic]
+    J -. unreachable or not set up .-> H[offline heuristic]
     H --> S
 ```
 
-**One Jev call, four questions.** Questions in a System One request run in parallel, so asking
+**One call, four questions.** Questions in a System One request run in parallel, so asking
 four costs about the same latency as asking one.
 
 | question | type | what it asks |
@@ -136,7 +140,7 @@ pick up or down and each one that fires leaves a reason on the decision.
 
 Rules, in the order they apply:
 
-1. **Low confidence escalates.** If Jev's confidence in the difficulty is below 0.35, go one tier
+1. **Low confidence escalates.** If the confidence in the difficulty is below 0.35, go one tier
    up. The rule assumes that a wrong cheap answer costs more than a slightly dearer right one. On
    prompts typed inside a coding session it fires too often; see Limitations.
 2. **Deep reasoning has a floor.** If the probability that the prompt needs several steps of
@@ -148,7 +152,7 @@ Rules, in the order they apply:
 Everything above lives in [`src/token_saver/policies/default.yaml`](src/token_saver/policies/default.yaml).
 Copy it, edit it, pass it with `--policy` or `Policy.load()`. A typo in the file fails loudly.
 
-**It fails open.** If Jev is unreachable, rate limited or not configured, an offline heuristic
+**It fails open.** If the decision model is unreachable, rate limited or not set up, an offline heuristic
 (word counts, code markers, English and Korean keyword lists) answers the same four questions and
 the decision records that a fallback happened. `route` and `run` print the reason, and `bench`
 counts the fallbacks and warns about them. `--strict` turns a fallback into an error instead.
@@ -172,12 +176,15 @@ claude-sonnet-5-6 @ high  (tier: simple)
 
 ```bash
 pip install git+https://github.com/minBuild/token-saver.git
-export TYPESAFE_API_KEY=...      # https://console.typesafe.ai/keys  (omit it and the heuristic routes)
 
 token-saver route "Summarize this paragraph in one sentence: ..."
 token-saver route - < prompt.txt --json
 token-saver policy
 ```
+
+With no options and no key, the offline heuristic judges the prompt. To use a decision model, run
+Clef-flash on your own machine ([fully local](#fully-local)), or set `TYPESAFE_API_KEY`
+([TypeSafe console](https://console.typesafe.ai/keys)) to use Jev.
 
 To let token-saver also *run* the prompt, install the optional Anthropic SDK extra. The answer
 goes to stdout and the routing and usage notes to stderr, so it pipes cleanly.
@@ -186,10 +193,11 @@ goes to stdout and the routing and usage notes to stderr, so it pipes cleanly.
 pip install "token-saver[claude] @ git+https://github.com/minBuild/token-saver.git"
 export ANTHROPIC_API_KEY=...
 
-token-saver run "Explain the difference between optimistic and pessimistic locking"
-# [token-saver] claude-sonnet-5-6 @ xhigh  (tier: moderate, classifier: jev)
+token-saver run "Explain the difference between optimistic and pessimistic locking" \
+  --classifier system-one --base-url http://localhost:11434 --model clef-flash
+# [token-saver] claude-sonnet-5-6 @ xhigh  (tier: moderate, classifier: clef-flash)
 # ...the answer, streamed...
-# [token-saver] answered by claude-sonnet-5-6  in 231 / out 612 tokens  cost $0.0066
+# [token-saver] answered by <model>  in <n> / out <n> tokens  cost $<n>
 ```
 
 ### Fully local
@@ -225,10 +233,11 @@ decision.signals.task_type_probabilities          # {'rewrite': 0.91, 'factual':
 
 ```python
 from token_saver import Policy, Router
-from token_saver.classifiers import JevClassifier
+from token_saver.classifiers import SystemOneClassifier
 from token_saver.executor import ClaudeExecutor
 
-router = Router(JevClassifier(model="jev-1.13.0"), Policy.load("my-policy.yaml"))
+classifier = SystemOneClassifier(base_url="http://localhost:11434", model="clef-flash")
+router = Router(classifier, Policy.load("my-policy.yaml"))
 decision = router.route(prompt)
 
 result = ClaudeExecutor(system="Answer briefly.").run(prompt, decision, on_text=print)
@@ -257,8 +266,7 @@ token-saver bench --classifier heuristic --output-tokens measured-2026-12-29    
 
 ### Measured: does it pick the labelled tier?
 
-The heuristic is only the offline fallback. Clef-flash is an open decision model that
-answers the same System One questions as Jev; it ran locally in Ollama on an RTX 4070 with 12 GB
+The heuristic is only the offline fallback. Clef-flash ran locally in Ollama on an RTX 4070 with 12 GB
 ([heuristic report](bench/results/heuristic.md), [clef-flash report](bench/results/clef-flash.md),
 [raw clef-flash answers](bench/fixtures/clef-flash.json)).
 
@@ -422,7 +430,7 @@ orders requests exactly by cost; 0 means it says nothing about cost.
 
 ## Design notes
 
-- **Confidence is a second decision axis.** Jev returns a probability distribution, and
+- **Confidence is a second decision axis.** The decision model returns a probability distribution, and
   `confidence` summarises how peaked it is. The policy uses it twice: low difficulty confidence
   escalates, and low task-type confidence disables the task-type bounds. This follows TypeSafe's
   [confidence-gated routing](https://docs.typesafe.ai/patterns/confidence-routing) pattern.
@@ -433,14 +441,13 @@ orders requests exactly by cost; 0 means it says nothing about cost.
   that tiers are ordered. `--policy` takes a file or the name of a built-in policy. Pin
   `jev-1.13.0` instead of `jev-latest` once thresholds are tuned, because aliases move.
 - **Costing is honest or absent.** Unknown models have no price rather than a guessed one.
-- **Nothing in the test suite touches the network.** Jev is exercised through the real SDK
-  client with an `httpx2.MockTransport`; Claude through a fake client.
+- **Nothing in the test suite touches the network.** Both decision-model classifiers are exercised
+  through the real SDK client with an `httpx2.MockTransport`; Claude through a fake client.
 
 ## Limitations
 
-- Jev's primary training language is English; CJK is accepted with lower accuracy. That is why 18 of
-  the 50 prompts are Korean. Record real numbers before trusting Korean routing with Jev; clef-flash
-  matched 16 of the 18.
+- 18 of the 50 prompts are Korean, to check the judging outside English. Clef-flash matched 16 of the
+  18. Jev has not been measured here, so record your own numbers before trusting its Korean routing.
 - The low-confidence rule suits self-contained prompts, not session prompts. It fired on 49% of the
   1,335 session prompts and on 2 of the 50 labelled ones. Switching it off raised the correlation with
   real cost from 0.07 to 0.25 on the later half of the session prompts, but cut exact matches on the
