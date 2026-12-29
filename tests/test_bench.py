@@ -5,11 +5,12 @@ import pytest
 
 from tests.helpers import make_signals
 from token_saver.bench import BenchCase, load_cases, run_bench, summarize
-from token_saver.classifiers import ClassifierError
+from token_saver.classifiers import ClassifierError, FixtureClassifier
 from token_saver.router import Router
 from token_saver.signals import Signals
 
 REPO_DATASET = Path(__file__).resolve().parents[1] / "bench" / "prompts.jsonl"
+CLEF_FIXTURES = REPO_DATASET.parent / "fixtures" / "clef-flash.json"
 
 
 class ScriptedClassifier:
@@ -99,13 +100,19 @@ def test_the_repository_prompt_set_is_balanced_and_well_formed():
     assert summarize(cases) == Counter(
         {"trivial": 10, "simple": 10, "moderate": 10, "hard": 10, "expert": 10}
     )
-    assert {c.lang for c in cases} == {"en", "ko"}
+    assert Counter(c.lang for c in cases) == Counter({"en": 32, "ko": 18})
     assert all(c.prompt.strip() for c in cases)
 
 
+def test_the_recorded_clef_flash_answers_reproduce_the_readme_numbers():
+    report = run_bench(load_cases(REPO_DATASET), Router(FixtureClassifier(CLEF_FIXTURES)))
+    assert report.fallbacks == 0
+    assert sum(row.exact for row in report.rows) == 41
+    assert sum(row.distance <= 1 for row in report.rows) == 49
+
+
 def test_the_heuristic_is_a_reasonable_fallback_on_the_repository_prompt_set():
-    # A loose floor: the heuristic is a fallback, not the product. Jev results are recorded
-    # separately once an API key is available.
+    # A loose floor: the heuristic is a fallback, not the product.
     report = run_bench(load_cases(REPO_DATASET), Router())
     assert report.within_one_rate >= 0.7
     assert report.savings > 0

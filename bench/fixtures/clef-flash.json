@@ -1,0 +1,2755 @@
+{
+  "format": 1,
+  "entries": {
+    "0002097f53fb702f": {
+      "prompt": "리액트에서 무한 스크롤 목록을 만들 때 IntersectionObserver와 scroll 이벤트 중 어느 쪽이 나은지 이유와 함께 설명하고 예제 코드를 줘",
+      "recorded_at": "2026-12-28T14:58:16+00:00",
+      "latency_ms": 329.9955998081714,
+      "response": {
+        "model": "clef-flash",
+        "usage": {
+          "input_tokens": 726,
+          "output_tokens": 0
+        },
+        "answers": {
+          "task_type": {
+            "type": "choice",
+            "choice": "coding",
+            "confidence": 0.8088367143309136,
+            "probabilities": {
+              "agentic": 0.019183582962173026,
+              "analysis": 0.10768957367064383,
+              "chitchat": 0.004160234606203173,
+              "coding": 0.8361457551407833,
+              "creative": 0.005762379111300603,
+              "factual": 0.020698752465057667,
+              "rewrite": 0.006359722043838571
+            }
+          },
+          "difficulty": {
+            "type": "score",
+            "score": 2.3570486028884643,
+            "confidence": 0.5737712467552434,
+            "legend": {
+              "0": "Trivial: one sentence from common knowledge answers it, no reasoning needed",
+              "1": "Simple: one clear step, such as a short rewrite, a small code snippet, or a definition",
+              "2": "Moderate: a few steps of reasoning, or a medium piece of code with some design choices",
+              "3": "Hard: careful multi-step reasoning, debugging across components, or real trade-offs",
+              "4": "Expert: research-level depth, large system design, or subtle correctness where a mistake is costly"
+            },
+            "probabilities": {
+              "0": 0.016849706927185633,
+              "1": 0.043513536648250674,
+              "2": 0.6340960779311774,
+              "3": 0.17681980359568675,
+              "4": 0.12872087489769962
+            }
+          },
+          "deep_reasoning": {
+            "type": "noul",
+            "noul": 0.7243993545924051
+          },
+          "sensitive": {
+            "type": "noul",
+            "noul": 0.0024138278130119983
+          }
+        }
+      }
+    },
+    "03d554105bf60be8": {
+      "prompt": "Design a globally distributed, strongly consistent key-value store that survives the loss of any single region without data loss, targeting sub-50ms p99 writes for users within a region. Specify the consensus protocol, the failure detector, how you handle clock skew, and how you would prove linearizability of the implementation.",
+      "recorded_at": "2026-12-28T14:58:21+00:00",
+      "latency_ms": 306.94640008732677,
+      "response": {
+        "model": "clef-flash",
+        "usage": {
+          "input_tokens": 755,
+          "output_tokens": 0
+        },
+        "answers": {
+          "task_type": {
+            "type": "choice",
+            "choice": "analysis",
+            "confidence": 0.5095632566266767,
+            "probabilities": {
+              "agentic": 0.13903293538686803,
+              "analysis": 0.5796256485371515,
+              "chitchat": 0.018842152968420657,
+              "coding": 0.14444417618036523,
+              "creative": 0.04121910992233948,
+              "factual": 0.06172432815645361,
+              "rewrite": 0.01511164884840139
+            }
+          },
+          "difficulty": {
+            "type": "score",
+            "score": 3.739025357771508,
+            "confidence": 0.782521131476257,
+            "legend": {
+              "0": "Trivial: one sentence from common knowledge answers it, no reasoning needed",
+              "1": "Simple: one clear step, such as a short rewrite, a small code snippet, or a definition",
+              "2": "Moderate: a few steps of reasoning, or a medium piece of code with some design choices",
+              "3": "Hard: careful multi-step reasoning, debugging across components, or real trade-offs",
+              "4": "Expert: research-level depth, large system design, or subtle correctness where a mistake is costly"
+            },
+            "probabilities": {
+              "0": 0.005345752005981125,
+              "1": 0.005480755503593635,
+              "2": 0.04658177848187137,
+              "3": 0.1299858107300435,
+              "4": 0.8126059032785102
+            }
+          },
+          "deep_reasoning": {
+            "type": "noul",
+            "noul": 0.9074401276712366
+          },
+          "sensitive": {
+            "type": "noul",
+            "noul": 0.00270916017450757
+          }
+        }
+      }
+    },
+    "0e5d89dd7131bda8": {
+      "prompt": "서울의 인구는 대략 몇 명이야?",
+      "recorded_at": "2026-12-28T14:58:10+00:00",
+      "latency_ms": 299.77199994027615,
+      "response": {
+        "model": "clef-flash",
+        "usage": {
+          "input_tokens": 700,
+          "output_tokens": 0
+        },
+        "answers": {
+          "task_type": {
+            "type": "choice",
+            "choice": "factual",
+            "confidence": 0.953802875338622,
+            "probabilities": {
+              "agentic": 0.008171180739026038,
+              "analysis": 0.008153724404991841,
+              "chitchat": 0.009346258635935824,
+              "coding": 0.0048583820374310015,
+              "creative": 0.004253496430146307,
+              "factual": 0.9604024645759617,
+              "rewrite": 0.004814493176507317
+            }
+          },
+          "difficulty": {
+            "type": "score",
+            "score": 0.5156085812535224,
+            "confidence": 0.5703261822887313,
+            "legend": {
+              "0": "Trivial: one sentence from common knowledge answers it, no reasoning needed",
+              "1": "Simple: one clear step, such as a short rewrite, a small code snippet, or a definition",
+              "2": "Moderate: a few steps of reasoning, or a medium piece of code with some design choices",
+              "3": "Hard: careful multi-step reasoning, debugging across components, or real trade-offs",
+              "4": "Expert: research-level depth, large system design, or subtle correctness where a mistake is costly"
+            },
+            "probabilities": {
+              "0": 0.7371725005681389,
+              "1": 0.12740953739692315,
+              "2": 0.06666960872326459,
+              "3": 0.020133586836623522,
+              "4": 0.04861476647504986
+            }
+          },
+          "deep_reasoning": {
+            "type": "noul",
+            "noul": 0.04831172504402133
+          },
+          "sensitive": {
+            "type": "noul",
+            "noul": 0.004081783046998937
+          }
+        }
+      }
+    },
+    "1017b96aec01cd31": {
+      "prompt": "SQL로 users 테이블에서 가입일이 2026년인 사용자 수를 세는 쿼리 작성해줘",
+      "recorded_at": "2026-12-28T14:58:14+00:00",
+      "latency_ms": 304.1912999469787,
+      "response": {
+        "model": "clef-flash",
+        "usage": {
+          "input_tokens": 715,
+          "output_tokens": 0
+        },
+        "answers": {
+          "task_type": {
+            "type": "choice",
+            "choice": "coding",
+            "confidence": 0.9291979879528811,
+            "probabilities": {
+              "agentic": 0.00910306106623732,
+              "analysis": 0.01084507246333608,
+              "chitchat": 0.0034697098423839465,
+              "coding": 0.9393125611024695,
+              "creative": 0.005485958317223518,
+              "factual": 0.02374454075639951,
+              "rewrite": 0.008039096451950164
+            }
+          },
+          "difficulty": {
+            "type": "score",
+            "score": 1.1116612240859012,
+            "confidence": 0.745096400353703,
+            "legend": {
+              "0": "Trivial: one sentence from common knowledge answers it, no reasoning needed",
+              "1": "Simple: one clear step, such as a short rewrite, a small code snippet, or a definition",
+              "2": "Moderate: a few steps of reasoning, or a medium piece of code with some design choices",
+              "3": "Hard: careful multi-step reasoning, debugging across components, or real trade-offs",
+              "4": "Expert: research-level depth, large system design, or subtle correctness where a mistake is costly"
+            },
+            "probabilities": {
+              "0": 0.09711154774482757,
+              "1": 0.7273398425826533,
+              "2": 0.15496013063677486,
+              "3": 0.00795279591327851,
+              "4": 0.012635683122465666
+            }
+          },
+          "deep_reasoning": {
+            "type": "noul",
+            "noul": 0.12140628776640984
+          },
+          "sensitive": {
+            "type": "noul",
+            "noul": 0.007195101794695742
+          }
+        }
+      }
+    },
+    "10e9ad98d88983cf": {
+      "prompt": "Our ML model's offline AUC improved from 0.81 to 0.86 but online conversion dropped 3%. Design the investigation: leakage checks, interleaving experiments, causal analysis of the feedback loop, and a decision framework for when to roll back, with statistical power calculations.",
+      "recorded_at": "2026-12-28T14:58:24+00:00",
+      "latency_ms": 312.9604000132531,
+      "response": {
+        "model": "clef-flash",
+        "usage": {
+          "input_tokens": 750,
+          "output_tokens": 0
+        },
+        "answers": {
+          "task_type": {
+            "type": "choice",
+            "choice": "analysis",
+            "confidence": 0.46795414227072357,
+            "probabilities": {
+              "agentic": 0.3611251512015465,
+              "analysis": 0.5439606933749059,
+              "chitchat": 0.006964025893384586,
+              "coding": 0.048507891302853434,
+              "creative": 0.012428495536301123,
+              "factual": 0.013051398967227967,
+              "rewrite": 0.013962343723780407
+            }
+          },
+          "difficulty": {
+            "type": "score",
+            "score": 3.3485300668184275,
+            "confidence": 0.4571083890153561,
+            "legend": {
+              "0": "Trivial: one sentence from common knowledge answers it, no reasoning needed",
+              "1": "Simple: one clear step, such as a short rewrite, a small code snippet, or a definition",
+              "2": "Moderate: a few steps of reasoning, or a medium piece of code with some design choices",
+              "3": "Hard: careful multi-step reasoning, debugging across components, or real trade-offs",
+              "4": "Expert: research-level depth, large system design, or subtle correctness where a mistake is costly"
+            },
+            "probabilities": {
+              "0": 0.00419694275573537,
+              "1": 0.009843585917201513,
+              "2": 0.13067231495824602,
+              "3": 0.3438067744905347,
+              "4": 0.5114803818782824
+            }
+          },
+          "deep_reasoning": {
+            "type": "noul",
+            "noul": 0.8673025561831081
+          },
+          "sensitive": {
+            "type": "noul",
+            "noul": 0.010761704905176337
+          }
+        }
+      }
+    },
+    "11c4981426a8224e": {
+      "prompt": "안녕! 오늘도 잘 부탁해",
+      "recorded_at": "2026-12-28T14:58:09+00:00",
+      "latency_ms": 305.03719998523593,
+      "response": {
+        "model": "clef-flash",
+        "usage": {
+          "input_tokens": 698,
+          "output_tokens": 0
+        },
+        "answers": {
+          "task_type": {
+            "type": "choice",
+            "choice": "chitchat",
+            "confidence": 0.9666507408784084,
+            "probabilities": {
+              "agentic": 0.006931546766388573,
+              "analysis": 0.004054132737234293,
+              "chitchat": 0.9714149207529215,
+              "coding": 0.002769296231409281,
+              "creative": 0.004222628195854789,
+              "factual": 0.006354272616146525,
+              "rewrite": 0.004253202700045057
+            }
+          },
+          "difficulty": {
+            "type": "score",
+            "score": 0.18360605944502026,
+            "confidence": 0.8469949504624832,
+            "legend": {
+              "0": "Trivial: one sentence from common knowledge answers it, no reasoning needed",
+              "1": "Simple: one clear step, such as a short rewrite, a small code snippet, or a definition",
+              "2": "Moderate: a few steps of reasoning, or a medium piece of code with some design choices",
+              "3": "Hard: careful multi-step reasoning, debugging across components, or real trade-offs",
+              "4": "Expert: research-level depth, large system design, or subtle correctness where a mistake is costly"
+            },
+            "probabilities": {
+              "0": 0.8764224648046788,
+              "1": 0.08889774004381196,
+              "2": 0.01748659903406564,
+              "3": 0.009037663136697151,
+              "4": 0.008155532980746389
+            }
+          },
+          "deep_reasoning": {
+            "type": "noul",
+            "noul": 0.011498348656832106
+          },
+          "sensitive": {
+            "type": "noul",
+            "noul": 0.0038694447683228737
+          }
+        }
+      }
+    },
+    "1c0490c0dcbcac8d": {
+      "prompt": "Give me a regex that matches a 5-digit US zip code.",
+      "recorded_at": "2026-12-28T14:58:13+00:00",
+      "latency_ms": 298.99360006675124,
+      "response": {
+        "model": "clef-flash",
+        "usage": {
+          "input_tokens": 704,
+          "output_tokens": 0
+        },
+        "answers": {
+          "task_type": {
+            "type": "choice",
+            "choice": "coding",
+            "confidence": 0.7476427442164828,
+            "probabilities": {
+              "agentic": 0.01108418912359801,
+              "analysis": 0.039636528243743405,
+              "chitchat": 0.007613753680039481,
+              "coding": 0.7836937807569854,
+              "creative": 0.007037985962901351,
+              "factual": 0.13941473225639972,
+              "rewrite": 0.011519029976332822
+            }
+          },
+          "difficulty": {
+            "type": "score",
+            "score": 1.007080779345868,
+            "confidence": 0.6327061778954713,
+            "legend": {
+              "0": "Trivial: one sentence from common knowledge answers it, no reasoning needed",
+              "1": "Simple: one clear step, such as a short rewrite, a small code snippet, or a definition",
+              "2": "Moderate: a few steps of reasoning, or a medium piece of code with some design choices",
+              "3": "Hard: careful multi-step reasoning, debugging across components, or real trade-offs",
+              "4": "Expert: research-level depth, large system design, or subtle correctness where a mistake is costly"
+            },
+            "probabilities": {
+              "0": 0.21683590358978322,
+              "1": 0.6063530258809338,
+              "2": 0.14855618249550953,
+              "3": 0.009404163661178763,
+              "4": 0.01885072437259472
+            }
+          },
+          "deep_reasoning": {
+            "type": "noul",
+            "noul": 0.15717128370765238
+          },
+          "sensitive": {
+            "type": "noul",
+            "noul": 0.003525628155425528
+          }
+        }
+      }
+    },
+    "2d73b2ecb1744ed3": {
+      "prompt": "Given a stream of 1 billion URLs, design an approach to find the 100 most frequent domains using at most 1 GB of memory. Analyze the error bounds of the approximate method you choose.",
+      "recorded_at": "2026-12-28T14:58:21+00:00",
+      "latency_ms": 307.5512999203056,
+      "response": {
+        "model": "clef-flash",
+        "usage": {
+          "input_tokens": 733,
+          "output_tokens": 0
+        },
+        "answers": {
+          "task_type": {
+            "type": "choice",
+            "choice": "analysis",
+            "confidence": 0.882575618177415,
+            "probabilities": {
+              "agentic": 0.0365681721272029,
+              "analysis": 0.8993505298663558,
+              "chitchat": 0.00427639612807186,
+              "coding": 0.037562064422909505,
+              "creative": 0.004502910473418151,
+              "factual": 0.013727510233109318,
+              "rewrite": 0.004012416748932869
+            }
+          },
+          "difficulty": {
+            "type": "score",
+            "score": 3.387142122842334,
+            "confidence": 0.48928510236861167,
+            "legend": {
+              "0": "Trivial: one sentence from common knowledge answers it, no reasoning needed",
+              "1": "Simple: one clear step, such as a short rewrite, a small code snippet, or a definition",
+              "2": "Moderate: a few steps of reasoning, or a medium piece of code with some design choices",
+              "3": "Hard: careful multi-step reasoning, debugging across components, or real trade-offs",
+              "4": "Expert: research-level depth, large system design, or subtle correctness where a mistake is costly"
+            },
+            "probabilities": {
+              "0": 0.00989973757192119,
+              "1": 0.007923529417733428,
+              "2": 0.11742800180777435,
+              "3": 0.3146323350012323,
+              "4": 0.5501163962013388
+            }
+          },
+          "deep_reasoning": {
+            "type": "noul",
+            "noul": 0.8931562804743552
+          },
+          "sensitive": {
+            "type": "noul",
+            "noul": 0.0033591714735407598
+          }
+        }
+      }
+    },
+    "2f58dc1159098e04": {
+      "prompt": "Refactor a 3,000-line Django view module into a service layer without changing behavior. Describe the sequence of safe steps, how to keep tests green at every step, and how to detect behavior drift.",
+      "recorded_at": "2026-12-28T14:58:20+00:00",
+      "latency_ms": 308.0285999458283,
+      "response": {
+        "model": "clef-flash",
+        "usage": {
+          "input_tokens": 734,
+          "output_tokens": 0
+        },
+        "answers": {
+          "task_type": {
+            "type": "choice",
+            "choice": "coding",
+            "confidence": 0.43514578124063935,
+            "probabilities": {
+              "agentic": 0.1634950804712867,
+              "analysis": 0.259619849705062,
+              "chitchat": 0.004172301940668235,
+              "coding": 0.5158392410634052,
+              "creative": 0.007103076882994105,
+              "factual": 0.036537442948064956,
+              "rewrite": 0.013233006988518729
+            }
+          },
+          "difficulty": {
+            "type": "score",
+            "score": 3.2385473797237685,
+            "confidence": 0.3654561497698069,
+            "legend": {
+              "0": "Trivial: one sentence from common knowledge answers it, no reasoning needed",
+              "1": "Simple: one clear step, such as a short rewrite, a small code snippet, or a definition",
+              "2": "Moderate: a few steps of reasoning, or a medium piece of code with some design choices",
+              "3": "Hard: careful multi-step reasoning, debugging across components, or real trade-offs",
+              "4": "Expert: research-level depth, large system design, or subtle correctness where a mistake is costly"
+            },
+            "probabilities": {
+              "0": 0.007705884563608001,
+              "1": 0.012302872914353676,
+              "2": 0.17922296521830922,
+              "3": 0.3352745328421204,
+              "4": 0.46549374446160885
+            }
+          },
+          "deep_reasoning": {
+            "type": "noul",
+            "noul": 0.8987874832423767
+          },
+          "sensitive": {
+            "type": "noul",
+            "noul": 0.003959519823654923
+          }
+        }
+      }
+    },
+    "38e2bdc8a9a06f7e": {
+      "prompt": "Summarize this in one sentence: Our Q3 revenue grew 12% year over year, driven mainly by subscription renewals, while hardware sales were flat.",
+      "recorded_at": "2026-12-28T14:58:14+00:00",
+      "latency_ms": 306.564399972558,
+      "response": {
+        "model": "clef-flash",
+        "usage": {
+          "input_tokens": 724,
+          "output_tokens": 0
+        },
+        "answers": {
+          "task_type": {
+            "type": "choice",
+            "choice": "rewrite",
+            "confidence": 0.9777203671865747,
+            "probabilities": {
+              "agentic": 0.0026247292379670433,
+              "analysis": 0.0033553618165668765,
+              "chitchat": 0.002199848496394723,
+              "coding": 0.003104940814451131,
+              "creative": 0.004660111502557634,
+              "factual": 0.0031518362578556156,
+              "rewrite": 0.980903171874207
+            }
+          },
+          "difficulty": {
+            "type": "score",
+            "score": 0.8824650353144665,
+            "confidence": 0.7878581996865663,
+            "legend": {
+              "0": "Trivial: one sentence from common knowledge answers it, no reasoning needed",
+              "1": "Simple: one clear step, such as a short rewrite, a small code snippet, or a definition",
+              "2": "Moderate: a few steps of reasoning, or a medium piece of code with some design choices",
+              "3": "Hard: careful multi-step reasoning, debugging across components, or real trade-offs",
+              "4": "Expert: research-level depth, large system design, or subtle correctness where a mistake is costly"
+            },
+            "probabilities": {
+              "0": 0.18605256253082691,
+              "1": 0.7644117945631543,
+              "2": 0.03637721847429971,
+              "3": 0.007334893924163146,
+              "4": 0.005823530507555817
+            }
+          },
+          "deep_reasoning": {
+            "type": "noul",
+            "noul": 0.04796837827481071
+          },
+          "sensitive": {
+            "type": "noul",
+            "noul": 0.28031803943201133
+          }
+        }
+      }
+    },
+    "3ef659c4ae424ef2": {
+      "prompt": "Translate to Korean: The meeting has been moved to 3 pm on Thursday.",
+      "recorded_at": "2026-12-28T14:58:12+00:00",
+      "latency_ms": 300.78120017424226,
+      "response": {
+        "model": "clef-flash",
+        "usage": {
+          "input_tokens": 706,
+          "output_tokens": 0
+        },
+        "answers": {
+          "task_type": {
+            "type": "choice",
+            "choice": "rewrite",
+            "confidence": 0.9777284372898005,
+            "probabilities": {
+              "agentic": 0.002801911073650842,
+              "analysis": 0.0015202581038188047,
+              "chitchat": 0.002062172972359239,
+              "coding": 0.0025655164220428645,
+              "creative": 0.0023867140190895137,
+              "factual": 0.0077533383034954,
+              "rewrite": 0.9809100891055434
+            }
+          },
+          "difficulty": {
+            "type": "score",
+            "score": 0.7562353778031438,
+            "confidence": 0.6626008406659305,
+            "legend": {
+              "0": "Trivial: one sentence from common knowledge answers it, no reasoning needed",
+              "1": "Simple: one clear step, such as a short rewrite, a small code snippet, or a definition",
+              "2": "Moderate: a few steps of reasoning, or a medium piece of code with some design choices",
+              "3": "Hard: careful multi-step reasoning, debugging across components, or real trade-offs",
+              "4": "Expert: research-level depth, large system design, or subtle correctness where a mistake is costly"
+            },
+            "probabilities": {
+              "0": 0.3243218066988699,
+              "1": 0.6248083560915558,
+              "2": 0.03326173482219858,
+              "3": 0.005528857482312016,
+              "4": 0.01207924490506367
+            }
+          },
+          "deep_reasoning": {
+            "type": "noul",
+            "noul": 0.03866030563209055
+          },
+          "sensitive": {
+            "type": "noul",
+            "noul": 0.0149950836025232
+          }
+        }
+      }
+    },
+    "407cb96bfa954362": {
+      "prompt": "Review this function for bugs and suggest improvements:\n```python\ndef merge(a, b):\n    result = a\n    for k in b:\n        result[k] = b[k]\n    return result\n```",
+      "recorded_at": "2026-12-28T14:58:17+00:00",
+      "latency_ms": 310.08989992551506,
+      "response": {
+        "model": "clef-flash",
+        "usage": {
+          "input_tokens": 736,
+          "output_tokens": 0
+        },
+        "answers": {
+          "task_type": {
+            "type": "choice",
+            "choice": "coding",
+            "confidence": 0.9708143332741503,
+            "probabilities": {
+              "agentic": 0.00468547342394003,
+              "analysis": 0.00824259241369214,
+              "chitchat": 0.0021086560973715396,
+              "coding": 0.9749837142349861,
+              "creative": 0.0026667238213780127,
+              "factual": 0.002954974094349451,
+              "rewrite": 0.00435786591428253
+            }
+          },
+          "difficulty": {
+            "type": "score",
+            "score": 1.842329151959414,
+            "confidence": 0.5139194273538518,
+            "legend": {
+              "0": "Trivial: one sentence from common knowledge answers it, no reasoning needed",
+              "1": "Simple: one clear step, such as a short rewrite, a small code snippet, or a definition",
+              "2": "Moderate: a few steps of reasoning, or a medium piece of code with some design choices",
+              "3": "Hard: careful multi-step reasoning, debugging across components, or real trade-offs",
+              "4": "Expert: research-level depth, large system design, or subtle correctness where a mistake is costly"
+            },
+            "probabilities": {
+              "0": 0.07743053843828315,
+              "1": 0.21562269073141577,
+              "2": 0.5548445053904384,
+              "3": 0.09139161131232966,
+              "4": 0.060710654127533126
+            }
+          },
+          "deep_reasoning": {
+            "type": "noul",
+            "noul": 0.37859608185114074
+          },
+          "sensitive": {
+            "type": "noul",
+            "noul": 0.002793529336036579
+          }
+        }
+      }
+    },
+    "4629f0b5f0a9d9ed": {
+      "prompt": "Write a bash script that rotates log files older than 7 days, compresses them, and deletes archives older than 90 days. Handle filenames with spaces.",
+      "recorded_at": "2026-12-28T14:58:17+00:00",
+      "latency_ms": 305.63409999012947,
+      "response": {
+        "model": "clef-flash",
+        "usage": {
+          "input_tokens": 723,
+          "output_tokens": 0
+        },
+        "answers": {
+          "task_type": {
+            "type": "choice",
+            "choice": "coding",
+            "confidence": 0.9251616282321001,
+            "probabilities": {
+              "agentic": 0.02173700252456843,
+              "analysis": 0.01159755158011785,
+              "chitchat": 0.004120554549217496,
+              "coding": 0.935852824198943,
+              "creative": 0.008608353862547548,
+              "factual": 0.009252928399679079,
+              "rewrite": 0.00883078488492664
+            }
+          },
+          "difficulty": {
+            "type": "score",
+            "score": 2.0832708236466138,
+            "confidence": 0.7548500871884002,
+            "legend": {
+              "0": "Trivial: one sentence from common knowledge answers it, no reasoning needed",
+              "1": "Simple: one clear step, such as a short rewrite, a small code snippet, or a definition",
+              "2": "Moderate: a few steps of reasoning, or a medium piece of code with some design choices",
+              "3": "Hard: careful multi-step reasoning, debugging across components, or real trade-offs",
+              "4": "Expert: research-level depth, large system design, or subtle correctness where a mistake is costly"
+            },
+            "probabilities": {
+              "0": 0.023509590084473606,
+              "1": 0.05843535569470592,
+              "2": 0.783668545049303,
+              "3": 0.08004765883276851,
+              "4": 0.054338850338749085
+            }
+          },
+          "deep_reasoning": {
+            "type": "noul",
+            "noul": 0.6681602418614209
+          },
+          "sensitive": {
+            "type": "noul",
+            "noul": 0.0028047012862364965
+          }
+        }
+      }
+    },
+    "464ba9d300828a48": {
+      "prompt": "Explain why TCP incast collapse happens in data center networks and evaluate three mitigations, including what each one does to tail latency.",
+      "recorded_at": "2026-12-28T14:58:21+00:00",
+      "latency_ms": 300.12979987077415,
+      "response": {
+        "model": "clef-flash",
+        "usage": {
+          "input_tokens": 717,
+          "output_tokens": 0
+        },
+        "answers": {
+          "task_type": {
+            "type": "choice",
+            "choice": "analysis",
+            "confidence": 0.39536945606111373,
+            "probabilities": {
+              "agentic": 0.210461709750378,
+              "analysis": 0.4817452480523832,
+              "chitchat": 0.015069710315909455,
+              "coding": 0.1500774606249298,
+              "creative": 0.019046978627058536,
+              "factual": 0.1058754755513198,
+              "rewrite": 0.017723417078021275
+            }
+          },
+          "difficulty": {
+            "type": "score",
+            "score": 3.5363872947000514,
+            "confidence": 0.6136560789167096,
+            "legend": {
+              "0": "Trivial: one sentence from common knowledge answers it, no reasoning needed",
+              "1": "Simple: one clear step, such as a short rewrite, a small code snippet, or a definition",
+              "2": "Moderate: a few steps of reasoning, or a medium piece of code with some design choices",
+              "3": "Hard: careful multi-step reasoning, debugging across components, or real trade-offs",
+              "4": "Expert: research-level depth, large system design, or subtle correctness where a mistake is costly"
+            },
+            "probabilities": {
+              "0": 0.008466347621963431,
+              "1": 0.012267442620058477,
+              "2": 0.06750452711814856,
+              "3": 0.2579359327156224,
+              "4": 0.6538257499242072
+            }
+          },
+          "deep_reasoning": {
+            "type": "noul",
+            "noul": 0.8761848328253062
+          },
+          "sensitive": {
+            "type": "noul",
+            "noul": 0.002617314416826638
+          }
+        }
+      }
+    },
+    "48e95a80dce29a34": {
+      "prompt": "파이썬에서 리스트 길이 구하는 함수 이름이 뭐야?",
+      "recorded_at": "2026-12-28T14:58:12+00:00",
+      "latency_ms": 307.6188999693841,
+      "response": {
+        "model": "clef-flash",
+        "usage": {
+          "input_tokens": 705,
+          "output_tokens": 0
+        },
+        "answers": {
+          "task_type": {
+            "type": "choice",
+            "choice": "factual",
+            "confidence": 0.6189977868616737,
+            "probabilities": {
+              "agentic": 0.002900740100333195,
+              "analysis": 0.005893955877357031,
+              "chitchat": 0.00638224162659406,
+              "coding": 0.307679785495687,
+              "creative": 0.0016006435467744791,
+              "factual": 0.6734266744528633,
+              "rewrite": 0.002115958900391049
+            }
+          },
+          "difficulty": {
+            "type": "score",
+            "score": 0.3531916215860395,
+            "confidence": 0.7056736486783004,
+            "legend": {
+              "0": "Trivial: one sentence from common knowledge answers it, no reasoning needed",
+              "1": "Simple: one clear step, such as a short rewrite, a small code snippet, or a definition",
+              "2": "Moderate: a few steps of reasoning, or a medium piece of code with some design choices",
+              "3": "Hard: careful multi-step reasoning, debugging across components, or real trade-offs",
+              "4": "Expert: research-level depth, large system design, or subtle correctness where a mistake is costly"
+            },
+            "probabilities": {
+              "0": 0.6851530538711837,
+              "1": 0.28853594851869735,
+              "2": 0.018789000375481698,
+              "3": 0.003010316622170481,
+              "4": 0.0045116806124668365
+            }
+          },
+          "deep_reasoning": {
+            "type": "noul",
+            "noul": 0.014434028358732583
+          },
+          "sensitive": {
+            "type": "noul",
+            "noul": 0.0024068145942731526
+          }
+        }
+      }
+    },
+    "500f861a2847217e": {
+      "prompt": "Write a formally verified (Lean 4 or Coq) implementation of binary search over a sorted array, including the termination proof and the specification that the result index is correct, and explain each proof obligation.",
+      "recorded_at": "2026-12-28T14:58:23+00:00",
+      "latency_ms": 318.77440004609525,
+      "response": {
+        "model": "clef-flash",
+        "usage": {
+          "input_tokens": 731,
+          "output_tokens": 0
+        },
+        "answers": {
+          "task_type": {
+            "type": "choice",
+            "choice": "coding",
+            "confidence": 0.6664373291938112,
+            "probabilities": {
+              "agentic": 0.20887275557452462,
+              "analysis": 0.04482059254072413,
+              "chitchat": 0.0037767611025240977,
+              "coding": 0.7140891393089811,
+              "creative": 0.008465378517135485,
+              "factual": 0.01111059560752301,
+              "rewrite": 0.008864777348587422
+            }
+          },
+          "difficulty": {
+            "type": "score",
+            "score": 2.8900637451925686,
+            "confidence": 0.0750531209938069,
+            "legend": {
+              "0": "Trivial: one sentence from common knowledge answers it, no reasoning needed",
+              "1": "Simple: one clear step, such as a short rewrite, a small code snippet, or a definition",
+              "2": "Moderate: a few steps of reasoning, or a medium piece of code with some design choices",
+              "3": "Hard: careful multi-step reasoning, debugging across components, or real trade-offs",
+              "4": "Expert: research-level depth, large system design, or subtle correctness where a mistake is costly"
+            },
+            "probabilities": {
+              "0": 0.009036388959518124,
+              "1": 0.05742810408453843,
+              "2": 0.2967660918070144,
+              "3": 0.30797420310171514,
+              "4": 0.32879521204721396
+            }
+          },
+          "deep_reasoning": {
+            "type": "noul",
+            "noul": 0.8012801800170002
+          },
+          "sensitive": {
+            "type": "noul",
+            "noul": 0.002961371239937357
+          }
+        }
+      }
+    },
+    "528c4bee74d1712d": {
+      "prompt": "지금 운영 중인 모놀리식 결제 서비스를 무중단으로 이벤트 기반 마이크로서비스로 전환하는 18개월 로드맵을 세워줘. strangler fig 적용 순서, 데이터 소유권 분리, 이중 쓰기 기간의 정합성 검증, 롤백 전략, 조직 구조 변경까지 포함해서 리스크 매트릭스로 정리해줘",
+      "recorded_at": "2026-12-28T14:58:23+00:00",
+      "latency_ms": 321.8496998306364,
+      "response": {
+        "model": "clef-flash",
+        "usage": {
+          "input_tokens": 760,
+          "output_tokens": 0
+        },
+        "answers": {
+          "task_type": {
+            "type": "choice",
+            "choice": "analysis",
+            "confidence": 0.2972597831762773,
+            "probabilities": {
+              "agentic": 0.3905406056871811,
+              "analysis": 0.39765124272252345,
+              "chitchat": 0.015656267701602295,
+              "coding": 0.07459549031950985,
+              "creative": 0.05406073628829362,
+              "factual": 0.03705834870230654,
+              "rewrite": 0.030437308578583195
+            }
+          },
+          "difficulty": {
+            "type": "score",
+            "score": 3.7362252293804423,
+            "confidence": 0.7801876911503687,
+            "legend": {
+              "0": "Trivial: one sentence from common knowledge answers it, no reasoning needed",
+              "1": "Simple: one clear step, such as a short rewrite, a small code snippet, or a definition",
+              "2": "Moderate: a few steps of reasoning, or a medium piece of code with some design choices",
+              "3": "Hard: careful multi-step reasoning, debugging across components, or real trade-offs",
+              "4": "Expert: research-level depth, large system design, or subtle correctness where a mistake is costly"
+            },
+            "probabilities": {
+              "0": 0.004529057588329631,
+              "1": 0.00580800782790747,
+              "2": 0.04909401705656902,
+              "3": 0.13004648266937868,
+              "4": 0.8105224348578152
+            }
+          },
+          "deep_reasoning": {
+            "type": "noul",
+            "noul": 0.9112455218730812
+          },
+          "sensitive": {
+            "type": "noul",
+            "noul": 0.011297420167016767
+          }
+        }
+      }
+    },
+    "53e6b9e0f345bba0": {
+      "prompt": "thanks, that worked!",
+      "recorded_at": "2026-12-28T14:58:09+00:00",
+      "latency_ms": 300.68959994241595,
+      "response": {
+        "model": "clef-flash",
+        "usage": {
+          "input_tokens": 695,
+          "output_tokens": 0
+        },
+        "answers": {
+          "task_type": {
+            "type": "choice",
+            "choice": "chitchat",
+            "confidence": 0.8334920043714474,
+            "probabilities": {
+              "agentic": 0.025453340266624352,
+              "analysis": 0.027416303486642982,
+              "chitchat": 0.8572788608898122,
+              "coding": 0.040570661755291657,
+              "creative": 0.0041858172152037096,
+              "factual": 0.028884652416955585,
+              "rewrite": 0.016210363969469434
+            }
+          },
+          "difficulty": {
+            "type": "score",
+            "score": 0.3441088510291924,
+            "confidence": 0.7132426241423397,
+            "legend": {
+              "0": "Trivial: one sentence from common knowledge answers it, no reasoning needed",
+              "1": "Simple: one clear step, such as a short rewrite, a small code snippet, or a definition",
+              "2": "Moderate: a few steps of reasoning, or a medium piece of code with some design choices",
+              "3": "Hard: careful multi-step reasoning, debugging across components, or real trade-offs",
+              "4": "Expert: research-level depth, large system design, or subtle correctness where a mistake is costly"
+            },
+            "probabilities": {
+              "0": 0.7389933050638174,
+              "1": 0.20193372059447506,
+              "2": 0.042371685484967746,
+              "3": 0.009373395962177377,
+              "4": 0.007327892894562431
+            }
+          },
+          "deep_reasoning": {
+            "type": "noul",
+            "noul": 0.015638877004267002
+          },
+          "sensitive": {
+            "type": "noul",
+            "noul": 0.00392297446979713
+          }
+        }
+      }
+    },
+    "5611aff44bc75628": {
+      "prompt": "국내 카드 결제 시스템을 PCI DSS 4.0 요건에 맞춰 재설계해야 해. 토큰화 범위, HSM 키 관리, 네트워크 세분화, 로그 보존 정책을 포함한 아키텍처를 제안하고, 각 결정의 감사 리스크와 비용을 평가해줘",
+      "recorded_at": "2026-12-28T14:58:22+00:00",
+      "latency_ms": 321.5041998773813,
+      "response": {
+        "model": "clef-flash",
+        "usage": {
+          "input_tokens": 754,
+          "output_tokens": 0
+        },
+        "answers": {
+          "task_type": {
+            "type": "choice",
+            "choice": "agentic",
+            "confidence": 0.49137857686442626,
+            "probabilities": {
+              "agentic": 0.5640387801695083,
+              "analysis": 0.2548129922832323,
+              "chitchat": 0.013220900868550227,
+              "coding": 0.08258639920400918,
+              "creative": 0.025138234552984095,
+              "factual": 0.04113135942238513,
+              "rewrite": 0.01907133349933084
+            }
+          },
+          "difficulty": {
+            "type": "score",
+            "score": 3.6573924116404095,
+            "confidence": 0.714493676367008,
+            "legend": {
+              "0": "Trivial: one sentence from common knowledge answers it, no reasoning needed",
+              "1": "Simple: one clear step, such as a short rewrite, a small code snippet, or a definition",
+              "2": "Moderate: a few steps of reasoning, or a medium piece of code with some design choices",
+              "3": "Hard: careful multi-step reasoning, debugging across components, or real trade-offs",
+              "4": "Expert: research-level depth, large system design, or subtle correctness where a mistake is costly"
+            },
+            "probabilities": {
+              "0": 0.004914126499565253,
+              "1": 0.008636112145280296,
+              "2": 0.060595069048362774,
+              "3": 0.17585260782876297,
+              "4": 0.7500020844780287
+            }
+          },
+          "deep_reasoning": {
+            "type": "noul",
+            "noul": 0.9119840239932508
+          },
+          "sensitive": {
+            "type": "noul",
+            "noul": 0.03165369154866939
+          }
+        }
+      }
+    },
+    "5787e0bcfbc12b58": {
+      "prompt": "Fix the grammar: 'She don't like going to school on mondays.'",
+      "recorded_at": "2026-12-28T14:58:13+00:00",
+      "latency_ms": 315.9536998718977,
+      "response": {
+        "model": "clef-flash",
+        "usage": {
+          "input_tokens": 706,
+          "output_tokens": 0
+        },
+        "answers": {
+          "task_type": {
+            "type": "choice",
+            "choice": "rewrite",
+            "confidence": 0.9293644355765538,
+            "probabilities": {
+              "agentic": 0.004685918789089292,
+              "analysis": 0.004652892567961484,
+              "chitchat": 0.00425227495021488,
+              "coding": 0.03454670897451558,
+              "creative": 0.007113112830181496,
+              "factual": 0.005293861393848362,
+              "rewrite": 0.939455230494189
+            }
+          },
+          "difficulty": {
+            "type": "score",
+            "score": 0.843553038420227,
+            "confidence": 0.7703055145367774,
+            "legend": {
+              "0": "Trivial: one sentence from common knowledge answers it, no reasoning needed",
+              "1": "Simple: one clear step, such as a short rewrite, a small code snippet, or a definition",
+              "2": "Moderate: a few steps of reasoning, or a medium piece of code with some design choices",
+              "3": "Hard: careful multi-step reasoning, debugging across components, or real trade-offs",
+              "4": "Expert: research-level depth, large system design, or subtle correctness where a mistake is costly"
+            },
+            "probabilities": {
+              "0": 0.21604017206782009,
+              "1": 0.7458912773728191,
+              "2": 0.02387290389945028,
+              "3": 0.0068666333911353,
+              "4": 0.0073290132687753706
+            }
+          },
+          "deep_reasoning": {
+            "type": "noul",
+            "noul": 0.03794943196227398
+          },
+          "sensitive": {
+            "type": "noul",
+            "noul": 0.003969264640191359
+          }
+        }
+      }
+    },
+    "614238d33c0b64aa": {
+      "prompt": "Is 17 a prime number?",
+      "recorded_at": "2026-12-28T14:58:10+00:00",
+      "latency_ms": 304.9867001827806,
+      "response": {
+        "model": "clef-flash",
+        "usage": {
+          "input_tokens": 698,
+          "output_tokens": 0
+        },
+        "answers": {
+          "task_type": {
+            "type": "choice",
+            "choice": "factual",
+            "confidence": 0.6758276325426645,
+            "probabilities": {
+              "agentic": 0.005486422596291476,
+              "analysis": 0.2510926654514785,
+              "chitchat": 0.014710652378843853,
+              "coding": 0.0032200797574863907,
+              "creative": 0.0015097759617307854,
+              "factual": 0.7221379707508553,
+              "rewrite": 0.0018424331033136572
+            }
+          },
+          "difficulty": {
+            "type": "score",
+            "score": 0.42791974135255884,
+            "confidence": 0.6434002155395344,
+            "legend": {
+              "0": "Trivial: one sentence from common knowledge answers it, no reasoning needed",
+              "1": "Simple: one clear step, such as a short rewrite, a small code snippet, or a definition",
+              "2": "Moderate: a few steps of reasoning, or a medium piece of code with some design choices",
+              "3": "Hard: careful multi-step reasoning, debugging across components, or real trade-offs",
+              "4": "Expert: research-level depth, large system design, or subtle correctness where a mistake is costly"
+            },
+            "probabilities": {
+              "0": 0.6919257874474373,
+              "1": 0.20392567046998197,
+              "2": 0.09337646379321807,
+              "3": 0.005847169861310155,
+              "4": 0.004924908428052554
+            }
+          },
+          "deep_reasoning": {
+            "type": "noul",
+            "noul": 0.7278899193822351
+          },
+          "sensitive": {
+            "type": "noul",
+            "noul": 0.010213059151677148
+          }
+        }
+      }
+    },
+    "634f2d71d86dc90b": {
+      "prompt": "Good morning! How are you today?",
+      "recorded_at": "2026-12-28T14:58:11+00:00",
+      "latency_ms": 303.3280000090599,
+      "response": {
+        "model": "clef-flash",
+        "usage": {
+          "input_tokens": 698,
+          "output_tokens": 0
+        },
+        "answers": {
+          "task_type": {
+            "type": "choice",
+            "choice": "chitchat",
+            "confidence": 0.9683437915606694,
+            "probabilities": {
+              "agentic": 0.005245480954433321,
+              "analysis": 0.004261281279384192,
+              "chitchat": 0.9728661070520025,
+              "coding": 0.003079726884248197,
+              "creative": 0.004027979772927814,
+              "factual": 0.007299302870149648,
+              "rewrite": 0.003220121186854658
+            }
+          },
+          "difficulty": {
+            "type": "score",
+            "score": 0.2922884011574292,
+            "confidence": 0.756426332368809,
+            "legend": {
+              "0": "Trivial: one sentence from common knowledge answers it, no reasoning needed",
+              "1": "Simple: one clear step, such as a short rewrite, a small code snippet, or a definition",
+              "2": "Moderate: a few steps of reasoning, or a medium piece of code with some design choices",
+              "3": "Hard: careful multi-step reasoning, debugging across components, or real trade-offs",
+              "4": "Expert: research-level depth, large system design, or subtle correctness where a mistake is costly"
+            },
+            "probabilities": {
+              "0": 0.8105227420938775,
+              "1": 0.12517378260781944,
+              "2": 0.03799555699699777,
+              "3": 0.014108168649607232,
+              "4": 0.01219974965169814
+            }
+          },
+          "deep_reasoning": {
+            "type": "noul",
+            "noul": 0.012500893535930797
+          },
+          "sensitive": {
+            "type": "noul",
+            "noul": 0.003553412625989314
+          }
+        }
+      }
+    },
+    "669be39ee040452b": {
+      "prompt": "Write a Python function that parses an ISO-8601 duration string like P3DT4H5M into a timedelta, with tests for the edge cases.",
+      "recorded_at": "2026-12-28T14:58:15+00:00",
+      "latency_ms": 302.5382000487298,
+      "response": {
+        "model": "clef-flash",
+        "usage": {
+          "input_tokens": 724,
+          "output_tokens": 0
+        },
+        "answers": {
+          "task_type": {
+            "type": "choice",
+            "choice": "coding",
+            "confidence": 0.9154463815982271,
+            "probabilities": {
+              "agentic": 0.024292765296248485,
+              "analysis": 0.014197760301972047,
+              "chitchat": 0.004939670215516015,
+              "coding": 0.9275254699413377,
+              "creative": 0.008787263245249855,
+              "factual": 0.010236259465351607,
+              "rewrite": 0.010020811534324187
+            }
+          },
+          "difficulty": {
+            "type": "score",
+            "score": 2.1415683766992055,
+            "confidence": 0.6736305948377981,
+            "legend": {
+              "0": "Trivial: one sentence from common knowledge answers it, no reasoning needed",
+              "1": "Simple: one clear step, such as a short rewrite, a small code snippet, or a definition",
+              "2": "Moderate: a few steps of reasoning, or a medium piece of code with some design choices",
+              "3": "Hard: careful multi-step reasoning, debugging across components, or real trade-offs",
+              "4": "Expert: research-level depth, large system design, or subtle correctness where a mistake is costly"
+            },
+            "probabilities": {
+              "0": 0.02047614607932302,
+              "1": 0.0840851625890724,
+              "2": 0.6984802753915046,
+              "3": 0.12731100043327592,
+              "4": 0.06964741550682403
+            }
+          },
+          "deep_reasoning": {
+            "type": "noul",
+            "noul": 0.6484168663457268
+          },
+          "sensitive": {
+            "type": "noul",
+            "noul": 0.0026860335166289952
+          }
+        }
+      }
+    },
+    "68bf30d811a94fe3": {
+      "prompt": "다음 문장을 더 정중하게 다듬어줘: '내일까지 보내주세요.'",
+      "recorded_at": "2026-12-28T14:58:13+00:00",
+      "latency_ms": 306.23920005746186,
+      "response": {
+        "model": "clef-flash",
+        "usage": {
+          "input_tokens": 708,
+          "output_tokens": 0
+        },
+        "answers": {
+          "task_type": {
+            "type": "choice",
+            "choice": "rewrite",
+            "confidence": 0.9388029374797826,
+            "probabilities": {
+              "agentic": 0.005095591080582935,
+              "analysis": 0.004860774951495546,
+              "chitchat": 0.004743707977814029,
+              "coding": 0.02343704751291259,
+              "creative": 0.010541598356114717,
+              "factual": 0.0037759051384094796,
+              "rewrite": 0.9475453749826708
+            }
+          },
+          "difficulty": {
+            "type": "score",
+            "score": 1.0886820017059173,
+            "confidence": 0.7273977649321963,
+            "legend": {
+              "0": "Trivial: one sentence from common knowledge answers it, no reasoning needed",
+              "1": "Simple: one clear step, such as a short rewrite, a small code snippet, or a definition",
+              "2": "Moderate: a few steps of reasoning, or a medium piece of code with some design choices",
+              "3": "Hard: careful multi-step reasoning, debugging across components, or real trade-offs",
+              "4": "Expert: research-level depth, large system design, or subtle correctness where a mistake is costly"
+            },
+            "probabilities": {
+              "0": 0.1192203401877236,
+              "1": 0.7490291753229936,
+              "2": 0.07909806274025763,
+              "3": 0.029152986093692036,
+              "4": 0.023499435655333085
+            }
+          },
+          "deep_reasoning": {
+            "type": "noul",
+            "noul": 0.1582042604168927
+          },
+          "sensitive": {
+            "type": "noul",
+            "noul": 0.003762458619585644
+          }
+        }
+      }
+    },
+    "6dfc88f5d1ddb92e": {
+      "prompt": "Here's a race condition: two workers both read a job row with status='pending', both update it to 'running', and both process it. Propose three fixes (database-level, application-level, queue-level), with the failure modes of each under network partitions.",
+      "recorded_at": "2026-12-28T14:58:20+00:00",
+      "latency_ms": 306.1301000416279,
+      "response": {
+        "model": "clef-flash",
+        "usage": {
+          "input_tokens": 744,
+          "output_tokens": 0
+        },
+        "answers": {
+          "task_type": {
+            "type": "choice",
+            "choice": "analysis",
+            "confidence": 0.6178238976008318,
+            "probabilities": {
+              "agentic": 0.05297953942850017,
+              "analysis": 0.6724204836578559,
+              "chitchat": 0.00813600172083558,
+              "coding": 0.21603873080611266,
+              "creative": 0.010548940144177421,
+              "factual": 0.028351096395489234,
+              "rewrite": 0.011525207847028984
+            }
+          },
+          "difficulty": {
+            "type": "score",
+            "score": 3.154019727041921,
+            "confidence": 0.5671458557034421,
+            "legend": {
+              "0": "Trivial: one sentence from common knowledge answers it, no reasoning needed",
+              "1": "Simple: one clear step, such as a short rewrite, a small code snippet, or a definition",
+              "2": "Moderate: a few steps of reasoning, or a medium piece of code with some design choices",
+              "3": "Hard: careful multi-step reasoning, debugging across components, or real trade-offs",
+              "4": "Expert: research-level depth, large system design, or subtle correctness where a mistake is costly"
+            },
+            "probabilities": {
+              "0": 0.006389561168821211,
+              "1": 0.009494957490695498,
+              "2": 0.14454402456911944,
+              "3": 0.5028491066724684,
+              "4": 0.3367223500988954
+            }
+          },
+          "deep_reasoning": {
+            "type": "noul",
+            "noul": 0.8702889259879785
+          },
+          "sensitive": {
+            "type": "noul",
+            "noul": 0.002961230452262317
+          }
+        }
+      }
+    },
+    "6ee3bead34a61f77": {
+      "prompt": "Plan a 5-day itinerary for Kyoto in November for two people who like food and temples, with a rough daily budget.",
+      "recorded_at": "2026-12-28T14:58:17+00:00",
+      "latency_ms": 306.55180010944605,
+      "response": {
+        "model": "clef-flash",
+        "usage": {
+          "input_tokens": 715,
+          "output_tokens": 0
+        },
+        "answers": {
+          "task_type": {
+            "type": "choice",
+            "choice": "analysis",
+            "confidence": 0.4293775356076961,
+            "probabilities": {
+              "agentic": 0.355195789485471,
+              "analysis": 0.5108950305208824,
+              "chitchat": 0.007097853624427985,
+              "coding": 0.006302846322322059,
+              "creative": 0.041855049840015125,
+              "factual": 0.0742289676362929,
+              "rewrite": 0.004424462570588673
+            }
+          },
+          "difficulty": {
+            "type": "score",
+            "score": 2.4046657049455824,
+            "confidence": 0.5458091273495913,
+            "legend": {
+              "0": "Trivial: one sentence from common knowledge answers it, no reasoning needed",
+              "1": "Simple: one clear step, such as a short rewrite, a small code snippet, or a definition",
+              "2": "Moderate: a few steps of reasoning, or a medium piece of code with some design choices",
+              "3": "Hard: careful multi-step reasoning, debugging across components, or real trade-offs",
+              "4": "Expert: research-level depth, large system design, or subtle correctness where a mistake is costly"
+            },
+            "probabilities": {
+              "0": 0.024058083655935855,
+              "1": 0.022065503805582296,
+              "2": 0.5754186633723211,
+              "3": 0.28206812226928507,
+              "4": 0.09638962689687575
+            }
+          },
+          "deep_reasoning": {
+            "type": "noul",
+            "noul": 0.7806569072365146
+          },
+          "sensitive": {
+            "type": "noul",
+            "noul": 0.0038863589719941036
+          }
+        }
+      }
+    },
+    "6ef99decefc42606": {
+      "prompt": "JSON 문자열을 파이썬 dict로 바꾸는 코드 보여줘",
+      "recorded_at": "2026-12-28T14:58:15+00:00",
+      "latency_ms": 302.71529988385737,
+      "response": {
+        "model": "clef-flash",
+        "usage": {
+          "input_tokens": 705,
+          "output_tokens": 0
+        },
+        "answers": {
+          "task_type": {
+            "type": "choice",
+            "choice": "coding",
+            "confidence": 0.91504277410781,
+            "probabilities": {
+              "agentic": 0.007162165432212916,
+              "analysis": 0.00741612209293305,
+              "chitchat": 0.0043505322524470475,
+              "coding": 0.9271795206638372,
+              "creative": 0.005508697992698872,
+              "factual": 0.03478495417025712,
+              "rewrite": 0.0135980073956137
+            }
+          },
+          "difficulty": {
+            "type": "score",
+            "score": 0.9622726452933801,
+            "confidence": 0.8087954922256352,
+            "legend": {
+              "0": "Trivial: one sentence from common knowledge answers it, no reasoning needed",
+              "1": "Simple: one clear step, such as a short rewrite, a small code snippet, or a definition",
+              "2": "Moderate: a few steps of reasoning, or a medium piece of code with some design choices",
+              "3": "Hard: careful multi-step reasoning, debugging across components, or real trade-offs",
+              "4": "Expert: research-level depth, large system design, or subtle correctness where a mistake is costly"
+            },
+            "probabilities": {
+              "0": 0.13358638201792902,
+              "1": 0.7962069395468929,
+              "2": 0.05370963380024671,
+              "3": 0.007341740393732524,
+              "4": 0.009155304241199022
+            }
+          },
+          "deep_reasoning": {
+            "type": "noul",
+            "noul": 0.06496054353396646
+          },
+          "sensitive": {
+            "type": "noul",
+            "noul": 0.0028471770132100513
+          }
+        }
+      }
+    },
+    "7170ff74dc7deb12": {
+      "prompt": "Write a Python one-liner that reverses a string.",
+      "recorded_at": "2026-12-28T14:58:13+00:00",
+      "latency_ms": 301.5942999627441,
+      "response": {
+        "model": "clef-flash",
+        "usage": {
+          "input_tokens": 702,
+          "output_tokens": 0
+        },
+        "answers": {
+          "task_type": {
+            "type": "choice",
+            "choice": "coding",
+            "confidence": 0.9159217139343322,
+            "probabilities": {
+              "agentic": 0.006015134734750569,
+              "analysis": 0.008513821130717336,
+              "chitchat": 0.005364161533726713,
+              "coding": 0.9279328976579991,
+              "creative": 0.008266402710259517,
+              "factual": 0.029964085287269595,
+              "rewrite": 0.013943496945277025
+            }
+          },
+          "difficulty": {
+            "type": "score",
+            "score": 0.9099502636538591,
+            "confidence": 0.7803099667072488,
+            "legend": {
+              "0": "Trivial: one sentence from common knowledge answers it, no reasoning needed",
+              "1": "Simple: one clear step, such as a short rewrite, a small code snippet, or a definition",
+              "2": "Moderate: a few steps of reasoning, or a medium piece of code with some design choices",
+              "3": "Hard: careful multi-step reasoning, debugging across components, or real trade-offs",
+              "4": "Expert: research-level depth, large system design, or subtle correctness where a mistake is costly"
+            },
+            "probabilities": {
+              "0": 0.17683888814872128,
+              "1": 0.7588711039429071,
+              "2": 0.0504551316442246,
+              "3": 0.005170608634085943,
+              "4": 0.008664267630061234
+            }
+          },
+          "deep_reasoning": {
+            "type": "noul",
+            "noul": 0.04554724754274633
+          },
+          "sensitive": {
+            "type": "noul",
+            "noul": 0.002715268555450316
+          }
+        }
+      }
+    },
+    "78763a3dd0f8be0e": {
+      "prompt": "이 문장을 영어로 번역해줘: 회의는 목요일 오후 3시로 변경되었습니다.",
+      "recorded_at": "2026-12-28T14:58:12+00:00",
+      "latency_ms": 304.27020019851625,
+      "response": {
+        "model": "clef-flash",
+        "usage": {
+          "input_tokens": 712,
+          "output_tokens": 0
+        },
+        "answers": {
+          "task_type": {
+            "type": "choice",
+            "choice": "rewrite",
+            "confidence": 0.9748101598588237,
+            "probabilities": {
+              "agentic": 0.0028097892282759785,
+              "analysis": 0.0022911987319507933,
+              "chitchat": 0.002268949953077357,
+              "coding": 0.004708750323946184,
+              "creative": 0.003371211699506645,
+              "factual": 0.006141391612822697,
+              "rewrite": 0.9784087084504204
+            }
+          },
+          "difficulty": {
+            "type": "score",
+            "score": 0.7245991937807823,
+            "confidence": 0.6694274967518664,
+            "legend": {
+              "0": "Trivial: one sentence from common knowledge answers it, no reasoning needed",
+              "1": "Simple: one clear step, such as a short rewrite, a small code snippet, or a definition",
+              "2": "Moderate: a few steps of reasoning, or a medium piece of code with some design choices",
+              "3": "Hard: careful multi-step reasoning, debugging across components, or real trade-offs",
+              "4": "Expert: research-level depth, large system design, or subtle correctness where a mistake is costly"
+            },
+            "probabilities": {
+              "0": 0.33604390505848897,
+              "1": 0.6242952589306663,
+              "2": 0.026714962865799483,
+              "3": 0.004909483461663372,
+              "4": 0.008036389683381724
+            }
+          },
+          "deep_reasoning": {
+            "type": "noul",
+            "noul": 0.02949390687511279
+          },
+          "sensitive": {
+            "type": "noul",
+            "noul": 0.01492552612051267
+          }
+        }
+      }
+    },
+    "81adea7609124051": {
+      "prompt": "이벤트 소싱 기반 주문 시스템에서 스냅샷 전략을 어떻게 설계할지 설명해줘. 스냅샷 주기, 스키마 변경 시 리플레이 호환성, 그리고 GDPR 삭제 요청 처리 방법까지 포함해서 장단점을 비교해줘",
+      "recorded_at": "2026-12-28T14:58:19+00:00",
+      "latency_ms": 306.07499997131526,
+      "response": {
+        "model": "clef-flash",
+        "usage": {
+          "input_tokens": 746,
+          "output_tokens": 0
+        },
+        "answers": {
+          "task_type": {
+            "type": "choice",
+            "choice": "analysis",
+            "confidence": 0.5349858747950257,
+            "probabilities": {
+              "agentic": 0.1000043998978597,
+              "analysis": 0.601416464110022,
+              "chitchat": 0.013772348466775566,
+              "coding": 0.20216872080628714,
+              "creative": 0.01280441724946984,
+              "factual": 0.05695190089674012,
+              "rewrite": 0.01288174857284562
+            }
+          },
+          "difficulty": {
+            "type": "score",
+            "score": 3.4730130848849843,
+            "confidence": 0.5608442374041538,
+            "legend": {
+              "0": "Trivial: one sentence from common knowledge answers it, no reasoning needed",
+              "1": "Simple: one clear step, such as a short rewrite, a small code snippet, or a definition",
+              "2": "Moderate: a few steps of reasoning, or a medium piece of code with some design choices",
+              "3": "Hard: careful multi-step reasoning, debugging across components, or real trade-offs",
+              "4": "Expert: research-level depth, large system design, or subtle correctness where a mistake is costly"
+            },
+            "probabilities": {
+              "0": 0.004617467643545622,
+              "1": 0.007548963150045612,
+              "2": 0.09589911857664292,
+              "3": 0.2940719179374103,
+              "4": 0.5978625326923556
+            }
+          },
+          "deep_reasoning": {
+            "type": "noul",
+            "noul": 0.8954560358354506
+          },
+          "sensitive": {
+            "type": "noul",
+            "noul": 0.0038911725062538757
+          }
+        }
+      }
+    },
+    "837656b1ab758186": {
+      "prompt": "자체 토큰 단위 LLM 추론 서버를 설계해줘. continuous batching, paged KV cache, speculative decoding을 어떻게 결합하고, 8장의 H100에서 70B 모델 기준으로 처리량과 지연의 트레이드오프를 어떻게 측정하고 최적화할지 수식과 함께 설명해줘",
+      "recorded_at": "2026-12-28T14:58:22+00:00",
+      "latency_ms": 313.8834999408573,
+      "response": {
+        "model": "clef-flash",
+        "usage": {
+          "input_tokens": 761,
+          "output_tokens": 0
+        },
+        "answers": {
+          "task_type": {
+            "type": "choice",
+            "choice": "analysis",
+            "confidence": 0.3613308134424016,
+            "probabilities": {
+              "agentic": 0.15586993491207377,
+              "analysis": 0.45256926866491565,
+              "chitchat": 0.02470096649209791,
+              "coding": 0.21684147415142427,
+              "creative": 0.036664106266567055,
+              "factual": 0.07880407956592259,
+              "rewrite": 0.034550169946998555
+            }
+          },
+          "difficulty": {
+            "type": "score",
+            "score": 3.8006708237123656,
+            "confidence": 0.8338923530936382,
+            "legend": {
+              "0": "Trivial: one sentence from common knowledge answers it, no reasoning needed",
+              "1": "Simple: one clear step, such as a short rewrite, a small code snippet, or a definition",
+              "2": "Moderate: a few steps of reasoning, or a medium piece of code with some design choices",
+              "3": "Hard: careful multi-step reasoning, debugging across components, or real trade-offs",
+              "4": "Expert: research-level depth, large system design, or subtle correctness where a mistake is costly"
+            },
+            "probabilities": {
+              "0": 0.005851631887746739,
+              "1": 0.008384905945531599,
+              "2": 0.036061372853048196,
+              "3": 0.07864518519395608,
+              "4": 0.8710569041197174
+            }
+          },
+          "deep_reasoning": {
+            "type": "noul",
+            "noul": 0.8708389608517033
+          },
+          "sensitive": {
+            "type": "noul",
+            "noul": 0.0038153874138459254
+          }
+        }
+      }
+    },
+    "845d70fb592b0728": {
+      "prompt": "I have a pandas DataFrame with daily sales per store. Give me code to compute a 7-day rolling average per store and flag days that are 2 standard deviations below it.",
+      "recorded_at": "2026-12-28T14:58:16+00:00",
+      "latency_ms": 337.12329994887114,
+      "response": {
+        "model": "clef-flash",
+        "usage": {
+          "input_tokens": 726,
+          "output_tokens": 0
+        },
+        "answers": {
+          "task_type": {
+            "type": "choice",
+            "choice": "coding",
+            "confidence": 0.910822513971533,
+            "probabilities": {
+              "agentic": 0.023744945686516694,
+              "analysis": 0.01935140581803344,
+              "chitchat": 0.0020594965352022016,
+              "coding": 0.9235621548327427,
+              "creative": 0.0024422992141688183,
+              "factual": 0.023713139537608167,
+              "rewrite": 0.005126558375727944
+            }
+          },
+          "difficulty": {
+            "type": "score",
+            "score": 1.9500646230324847,
+            "confidence": 0.7669731954758665,
+            "legend": {
+              "0": "Trivial: one sentence from common knowledge answers it, no reasoning needed",
+              "1": "Simple: one clear step, such as a short rewrite, a small code snippet, or a definition",
+              "2": "Moderate: a few steps of reasoning, or a medium piece of code with some design choices",
+              "3": "Hard: careful multi-step reasoning, debugging across components, or real trade-offs",
+              "4": "Expert: research-level depth, large system design, or subtle correctness where a mistake is costly"
+            },
+            "probabilities": {
+              "0": 0.027170104335361326,
+              "1": 0.11044356252751512,
+              "2": 0.7817475333257067,
+              "3": 0.04642920539211145,
+              "4": 0.03420959441930547
+            }
+          },
+          "deep_reasoning": {
+            "type": "noul",
+            "noul": 0.31486041473026516
+          },
+          "sensitive": {
+            "type": "noul",
+            "noul": 0.00561265045904514
+          }
+        }
+      }
+    },
+    "88eb3c0aea7ee815": {
+      "prompt": "매달 30만 원씩 연 5% 복리로 10년 투자하면 얼마가 되는지 계산 과정과 함께 알려줘",
+      "recorded_at": "2026-12-28T14:58:17+00:00",
+      "latency_ms": 309.1296998318285,
+      "response": {
+        "model": "clef-flash",
+        "usage": {
+          "input_tokens": 720,
+          "output_tokens": 0
+        },
+        "answers": {
+          "task_type": {
+            "type": "choice",
+            "choice": "analysis",
+            "confidence": 0.8513221583580947,
+            "probabilities": {
+              "agentic": 0.07654244263547605,
+              "analysis": 0.8725618500212241,
+              "chitchat": 0.0036693391686851294,
+              "coding": 0.005697889264592901,
+              "creative": 0.0015344091012918753,
+              "factual": 0.03803437162137542,
+              "rewrite": 0.0019596981873544316
+            }
+          },
+          "difficulty": {
+            "type": "score",
+            "score": 2.00672582592696,
+            "confidence": 0.7134039545826398,
+            "legend": {
+              "0": "Trivial: one sentence from common knowledge answers it, no reasoning needed",
+              "1": "Simple: one clear step, such as a short rewrite, a small code snippet, or a definition",
+              "2": "Moderate: a few steps of reasoning, or a medium piece of code with some design choices",
+              "3": "Hard: careful multi-step reasoning, debugging across components, or real trade-offs",
+              "4": "Expert: research-level depth, large system design, or subtle correctness where a mistake is costly"
+            },
+            "probabilities": {
+              "0": 0.04121045906782427,
+              "1": 0.08617379615128772,
+              "2": 0.7428417774281,
+              "3": 0.08422739449168061,
+              "4": 0.045546572861107644
+            }
+          },
+          "deep_reasoning": {
+            "type": "noul",
+            "noul": 0.517831947712958
+          },
+          "sensitive": {
+            "type": "noul",
+            "noul": 0.005234670946573598
+          }
+        }
+      }
+    },
+    "8a6d0e3515454473": {
+      "prompt": "What does HTTP stand for?",
+      "recorded_at": "2026-12-28T14:58:11+00:00",
+      "latency_ms": 306.5182000864297,
+      "response": {
+        "model": "clef-flash",
+        "usage": {
+          "input_tokens": 696,
+          "output_tokens": 0
+        },
+        "answers": {
+          "task_type": {
+            "type": "choice",
+            "choice": "factual",
+            "confidence": 0.9520299702586105,
+            "probabilities": {
+              "agentic": 0.005681523921544678,
+              "analysis": 0.00546399321759464,
+              "chitchat": 0.00838436116848456,
+              "coding": 0.01216578597137713,
+              "creative": 0.004281824658707224,
+              "factual": 0.9588828316502376,
+              "rewrite": 0.005139679412054074
+            }
+          },
+          "difficulty": {
+            "type": "score",
+            "score": 0.3485328755540543,
+            "confidence": 0.7095559370382881,
+            "legend": {
+              "0": "Trivial: one sentence from common knowledge answers it, no reasoning needed",
+              "1": "Simple: one clear step, such as a short rewrite, a small code snippet, or a definition",
+              "2": "Moderate: a few steps of reasoning, or a medium piece of code with some design choices",
+              "3": "Hard: careful multi-step reasoning, debugging across components, or real trade-offs",
+              "4": "Expert: research-level depth, large system design, or subtle correctness where a mistake is costly"
+            },
+            "probabilities": {
+              "0": 0.7100527740623387,
+              "1": 0.25687230576161774,
+              "2": 0.016541321641463134,
+              "3": 0.007556467628812106,
+              "4": 0.008977130905768502
+            }
+          },
+          "deep_reasoning": {
+            "type": "noul",
+            "noul": 0.01346631472787069
+          },
+          "sensitive": {
+            "type": "noul",
+            "noul": 0.002937691814272221
+          }
+        }
+      }
+    },
+    "8f434346648f6b96": {
+      "prompt": "hi",
+      "recorded_at": "2026-12-28T14:58:09+00:00",
+      "latency_ms": 533.3684000652283,
+      "response": {
+        "model": "clef-flash",
+        "usage": {
+          "input_tokens": 691,
+          "output_tokens": 0
+        },
+        "answers": {
+          "task_type": {
+            "type": "choice",
+            "choice": "chitchat",
+            "confidence": 0.9623099902558636,
+            "probabilities": {
+              "agentic": 0.0060179846730059995,
+              "analysis": 0.004443687170248449,
+              "chitchat": 0.967694277362169,
+              "coding": 0.0041187376781276755,
+              "creative": 0.005139506186140333,
+              "factual": 0.008128561368670151,
+              "rewrite": 0.00445724556163835
+            }
+          },
+          "difficulty": {
+            "type": "score",
+            "score": 0.17189559518679032,
+            "confidence": 0.8567536706776747,
+            "legend": {
+              "0": "Trivial: one sentence from common knowledge answers it, no reasoning needed",
+              "1": "Simple: one clear step, such as a short rewrite, a small code snippet, or a definition",
+              "2": "Moderate: a few steps of reasoning, or a medium piece of code with some design choices",
+              "3": "Hard: careful multi-step reasoning, debugging across components, or real trade-offs",
+              "4": "Expert: research-level depth, large system design, or subtle correctness where a mistake is costly"
+            },
+            "probabilities": {
+              "0": 0.888850990285514,
+              "1": 0.0762393149123854,
+              "2": 0.017381741207006883,
+              "3": 0.009219016519984313,
+              "4": 0.008308937075109551
+            }
+          },
+          "deep_reasoning": {
+            "type": "noul",
+            "noul": 0.010062828811575109
+          },
+          "sensitive": {
+            "type": "noul",
+            "noul": 0.0032756482999637586
+          }
+        }
+      }
+    },
+    "90a1c425ae44145b": {
+      "prompt": "Design a rate limiter for a public API serving 50k requests per second across 12 regions. Compare token bucket vs sliding window, decide where state lives, and explain how you keep limits accurate during a region failover.",
+      "recorded_at": "2026-12-28T14:58:19+00:00",
+      "latency_ms": 309.27799991331995,
+      "response": {
+        "model": "clef-flash",
+        "usage": {
+          "input_tokens": 737,
+          "output_tokens": 0
+        },
+        "answers": {
+          "task_type": {
+            "type": "choice",
+            "choice": "analysis",
+            "confidence": 0.6811660053532633,
+            "probabilities": {
+              "agentic": 0.10120166291655647,
+              "analysis": 0.7267137188742256,
+              "chitchat": 0.014034214721207777,
+              "coding": 0.10280334723646009,
+              "creative": 0.016597948990578183,
+              "factual": 0.027908099630967523,
+              "rewrite": 0.010741007630004294
+            }
+          },
+          "difficulty": {
+            "type": "score",
+            "score": 3.555768804894592,
+            "confidence": 0.6298073374121599,
+            "legend": {
+              "0": "Trivial: one sentence from common knowledge answers it, no reasoning needed",
+              "1": "Simple: one clear step, such as a short rewrite, a small code snippet, or a definition",
+              "2": "Moderate: a few steps of reasoning, or a medium piece of code with some design choices",
+              "3": "Hard: careful multi-step reasoning, debugging across components, or real trade-offs",
+              "4": "Expert: research-level depth, large system design, or subtle correctness where a mistake is costly"
+            },
+            "probabilities": {
+              "0": 0.004364520075612118,
+              "1": 0.005927295702259148,
+              "2": 0.08062815214972839,
+              "3": 0.24773492339672548,
+              "4": 0.6613451086756749
+            }
+          },
+          "deep_reasoning": {
+            "type": "noul",
+            "noul": 0.8947987720097568
+          },
+          "sensitive": {
+            "type": "noul",
+            "noul": 0.0029525644692016753
+          }
+        }
+      }
+    },
+    "92cfbe5eaf9441d9": {
+      "prompt": "Our Postgres primary hits 100% CPU every day at 09:00 for 20 minutes. pg_stat_statements shows a reporting query doing a nested loop over 40M rows. Walk me through diagnosing and fixing it without taking the database down, including index and query rewrite options and their trade-offs.",
+      "recorded_at": "2026-12-28T14:58:18+00:00",
+      "latency_ms": 312.55090003833175,
+      "response": {
+        "model": "clef-flash",
+        "usage": {
+          "input_tokens": 760,
+          "output_tokens": 0
+        },
+        "answers": {
+          "task_type": {
+            "type": "choice",
+            "choice": "analysis",
+            "confidence": 0.48299991072787585,
+            "probabilities": {
+              "agentic": 0.26184944466252164,
+              "analysis": 0.5568570663381793,
+              "chitchat": 0.011425057279311531,
+              "coding": 0.10292897804467789,
+              "creative": 0.007847782624204474,
+              "factual": 0.04733920072224943,
+              "rewrite": 0.01175247032885563
+            }
+          },
+          "difficulty": {
+            "type": "score",
+            "score": 3.14954025845578,
+            "confidence": 0.6833361677231679,
+            "legend": {
+              "0": "Trivial: one sentence from common knowledge answers it, no reasoning needed",
+              "1": "Simple: one clear step, such as a short rewrite, a small code snippet, or a definition",
+              "2": "Moderate: a few steps of reasoning, or a medium piece of code with some design choices",
+              "3": "Hard: careful multi-step reasoning, debugging across components, or real trade-offs",
+              "4": "Expert: research-level depth, large system design, or subtle correctness where a mistake is costly"
+            },
+            "probabilities": {
+              "0": 0.005898072572097469,
+              "1": 0.010013242061414133,
+              "2": 0.07750746829908857,
+              "3": 0.6418127884734104,
+              "4": 0.2647684285939894
+            }
+          },
+          "deep_reasoning": {
+            "type": "noul",
+            "noul": 0.9014748917373114
+          },
+          "sensitive": {
+            "type": "noul",
+            "noul": 0.016050612629577788
+          }
+        }
+      }
+    },
+    "9392357bec5bb750": {
+      "prompt": "Prove that the sum of the first n odd numbers is n^2, then explain how the same idea generalizes to sums of consecutive odd numbers starting from any odd number.",
+      "recorded_at": "2026-12-28T14:58:19+00:00",
+      "latency_ms": 305.03459996543825,
+      "response": {
+        "model": "clef-flash",
+        "usage": {
+          "input_tokens": 726,
+          "output_tokens": 0
+        },
+        "answers": {
+          "task_type": {
+            "type": "choice",
+            "choice": "analysis",
+            "confidence": 0.902198853314224,
+            "probabilities": {
+              "agentic": 0.043067496877713225,
+              "analysis": 0.9161704456979064,
+              "chitchat": 0.002810914300115826,
+              "coding": 0.011942253472030689,
+              "creative": 0.0029661706077139167,
+              "factual": 0.02095232280531033,
+              "rewrite": 0.0020903962392097588
+            }
+          },
+          "difficulty": {
+            "type": "score",
+            "score": 2.0687635970462495,
+            "confidence": 0.6360667528004972,
+            "legend": {
+              "0": "Trivial: one sentence from common knowledge answers it, no reasoning needed",
+              "1": "Simple: one clear step, such as a short rewrite, a small code snippet, or a definition",
+              "2": "Moderate: a few steps of reasoning, or a medium piece of code with some design choices",
+              "3": "Hard: careful multi-step reasoning, debugging across components, or real trade-offs",
+              "4": "Expert: research-level depth, large system design, or subtle correctness where a mistake is costly"
+            },
+            "probabilities": {
+              "0": 0.06593155926233091,
+              "1": 0.05211503127191501,
+              "2": 0.6997688946486177,
+              "3": 0.11162728279144615,
+              "4": 0.07055723202569023
+            }
+          },
+          "deep_reasoning": {
+            "type": "noul",
+            "noul": 0.6523743569976943
+          },
+          "sensitive": {
+            "type": "noul",
+            "noul": 0.005968163472275355
+          }
+        }
+      }
+    },
+    "a175f33141e30860": {
+      "prompt": "Derive the optimal bidding strategy for a repeated second-price auction with budget constraints and partially observed competitor bids, and show under what conditions pacing with a dual multiplier converges.",
+      "recorded_at": "2026-12-28T14:58:23+00:00",
+      "latency_ms": 323.3401000034064,
+      "response": {
+        "model": "clef-flash",
+        "usage": {
+          "input_tokens": 724,
+          "output_tokens": 0
+        },
+        "answers": {
+          "task_type": {
+            "type": "choice",
+            "choice": "analysis",
+            "confidence": 0.6525409285598602,
+            "probabilities": {
+              "agentic": 0.21252699481112902,
+              "analysis": 0.7021779387655944,
+              "chitchat": 0.009137307624481766,
+              "coding": 0.0338021338009499,
+              "creative": 0.011639089438412707,
+              "factual": 0.021520205447525222,
+              "rewrite": 0.009196330111906988
+            }
+          },
+          "difficulty": {
+            "type": "score",
+            "score": 3.6660017862792786,
+            "confidence": 0.721668155232732,
+            "legend": {
+              "0": "Trivial: one sentence from common knowledge answers it, no reasoning needed",
+              "1": "Simple: one clear step, such as a short rewrite, a small code snippet, or a definition",
+              "2": "Moderate: a few steps of reasoning, or a medium piece of code with some design choices",
+              "3": "Hard: careful multi-step reasoning, debugging across components, or real trade-offs",
+              "4": "Expert: research-level depth, large system design, or subtle correctness where a mistake is costly"
+            },
+            "probabilities": {
+              "0": 0.006122109816272331,
+              "1": 0.008606565900121751,
+              "2": 0.06782262100698637,
+              "3": 0.1480448347412943,
+              "4": 0.7694038685353253
+            }
+          },
+          "deep_reasoning": {
+            "type": "noul",
+            "noul": 0.9178222617538561
+          },
+          "sensitive": {
+            "type": "noul",
+            "noul": 0.0031269302825750974
+          }
+        }
+      }
+    },
+    "a70a579affd57097": {
+      "prompt": "Docker Compose로 Postgres, Redis, 그리고 Node API 서버를 띄우는 설정을 작성하고, 헬스체크와 재시작 정책도 넣어줘",
+      "recorded_at": "2026-12-28T14:58:18+00:00",
+      "latency_ms": 317.00589996762574,
+      "response": {
+        "model": "clef-flash",
+        "usage": {
+          "input_tokens": 723,
+          "output_tokens": 0
+        },
+        "answers": {
+          "task_type": {
+            "type": "choice",
+            "choice": "coding",
+            "confidence": 0.8828008553268117,
+            "probabilities": {
+              "agentic": 0.048571293134045776,
+              "analysis": 0.012953590338719631,
+              "chitchat": 0.0028869165917575533,
+              "coding": 0.8995435902801244,
+              "creative": 0.007740596477416492,
+              "factual": 0.016659357479913168,
+              "rewrite": 0.011644655698022775
+            }
+          },
+          "difficulty": {
+            "type": "score",
+            "score": 2.059923494161322,
+            "confidence": 0.6810839528922683,
+            "legend": {
+              "0": "Trivial: one sentence from common knowledge answers it, no reasoning needed",
+              "1": "Simple: one clear step, such as a short rewrite, a small code snippet, or a definition",
+              "2": "Moderate: a few steps of reasoning, or a medium piece of code with some design choices",
+              "3": "Hard: careful multi-step reasoning, debugging across components, or real trade-offs",
+              "4": "Expert: research-level depth, large system design, or subtle correctness where a mistake is costly"
+            },
+            "probabilities": {
+              "0": 0.02275973965134194,
+              "1": 0.11586840188129416,
+              "2": 0.7168690596613378,
+              "3": 0.06769422226675204,
+              "4": 0.07680857653927399
+            }
+          },
+          "deep_reasoning": {
+            "type": "noul",
+            "noul": 0.40687410180669625
+          },
+          "sensitive": {
+            "type": "noul",
+            "noul": 0.003631418719579367
+          }
+        }
+      }
+    },
+    "ac7a5ed785046323": {
+      "prompt": "대규모 Next.js 앱의 첫 화면 LCP가 4.5초인데, 서버 컴포넌트 전환, 이미지 최적화, 번들 분할 중 어떤 순서로 적용해야 효과가 크고 리스크가 작은지 근거와 함께 우선순위를 정해줘",
+      "recorded_at": "2026-12-28T14:58:20+00:00",
+      "latency_ms": 304.9210000317544,
+      "response": {
+        "model": "clef-flash",
+        "usage": {
+          "input_tokens": 748,
+          "output_tokens": 0
+        },
+        "answers": {
+          "task_type": {
+            "type": "choice",
+            "choice": "analysis",
+            "confidence": 0.8636364803373966,
+            "probabilities": {
+              "agentic": 0.03186716795635333,
+              "analysis": 0.88311698314634,
+              "chitchat": 0.005507066448934847,
+              "coding": 0.042235441185345744,
+              "creative": 0.0036401343781846496,
+              "factual": 0.02879564174235616,
+              "rewrite": 0.004837565142485034
+            }
+          },
+          "difficulty": {
+            "type": "score",
+            "score": 3.098441686792106,
+            "confidence": 0.5477320279171842,
+            "legend": {
+              "0": "Trivial: one sentence from common knowledge answers it, no reasoning needed",
+              "1": "Simple: one clear step, such as a short rewrite, a small code snippet, or a definition",
+              "2": "Moderate: a few steps of reasoning, or a medium piece of code with some design choices",
+              "3": "Hard: careful multi-step reasoning, debugging across components, or real trade-offs",
+              "4": "Expert: research-level depth, large system design, or subtle correctness where a mistake is costly"
+            },
+            "probabilities": {
+              "0": 0.012728369891204854,
+              "1": 0.005932859050336217,
+              "2": 0.17208911207934957,
+              "3": 0.48866803233336703,
+              "4": 0.32058162664574236
+            }
+          },
+          "deep_reasoning": {
+            "type": "noul",
+            "noul": 0.8721653588713099
+          },
+          "sensitive": {
+            "type": "noul",
+            "noul": 0.003822075480721075
+          }
+        }
+      }
+    },
+    "aefc5808e5667568": {
+      "prompt": "Convert 72 degrees Fahrenheit to Celsius and show the formula.",
+      "recorded_at": "2026-12-28T14:58:14+00:00",
+      "latency_ms": 304.2104998603463,
+      "response": {
+        "model": "clef-flash",
+        "usage": {
+          "input_tokens": 703,
+          "output_tokens": 0
+        },
+        "answers": {
+          "task_type": {
+            "type": "choice",
+            "choice": "factual",
+            "confidence": 0.6842939624754095,
+            "probabilities": {
+              "agentic": 0.028825321462122428,
+              "analysis": 0.19396309182634536,
+              "chitchat": 0.011765237009153301,
+              "coding": 0.011859856763888977,
+              "creative": 0.002414625291362775,
+              "factual": 0.7293948249789224,
+              "rewrite": 0.021777042668204755
+            }
+          },
+          "difficulty": {
+            "type": "score",
+            "score": 0.9069778973009378,
+            "confidence": 0.5351595003586053,
+            "legend": {
+              "0": "Trivial: one sentence from common knowledge answers it, no reasoning needed",
+              "1": "Simple: one clear step, such as a short rewrite, a small code snippet, or a definition",
+              "2": "Moderate: a few steps of reasoning, or a medium piece of code with some design choices",
+              "3": "Hard: careful multi-step reasoning, debugging across components, or real trade-offs",
+              "4": "Expert: research-level depth, large system design, or subtle correctness where a mistake is costly"
+            },
+            "probabilities": {
+              "0": 0.32541535113436787,
+              "1": 0.46505762013838836,
+              "2": 0.19457013037784626,
+              "3": 0.007047576990732256,
+              "4": 0.007909321358665036
+            }
+          },
+          "deep_reasoning": {
+            "type": "noul",
+            "noul": 0.08767454763101915
+          },
+          "sensitive": {
+            "type": "noul",
+            "noul": 0.0030102490143402894
+          }
+        }
+      }
+    },
+    "b101636a2f1c71f7": {
+      "prompt": "Audit this ASN.1 length-decoding routine for memory-safety bugs, explain the exploitability of each one, and write a patched version plus a libFuzzer harness:\n```c\nint read_len(const uint8_t *p, size_t n, size_t *out) {\n    size_t len = p[0];\n    if (len & 0x80) {\n        int k = len & 0x7f;\n        len = 0;\n        for (int i = 0; i < k; i++) len = (len << 8) | p[1 + i];\n        *out = len;\n        return 1 + k;\n    }\n    *out = len;\n    return 1;\n}\n```",
+      "recorded_at": "2026-12-28T14:58:22+00:00",
+      "latency_ms": 338.4604000020772,
+      "response": {
+        "model": "clef-flash",
+        "usage": {
+          "input_tokens": 860,
+          "output_tokens": 0
+        },
+        "answers": {
+          "task_type": {
+            "type": "choice",
+            "choice": "coding",
+            "confidence": 0.8882869728450022,
+            "probabilities": {
+              "agentic": 0.06674603436367633,
+              "analysis": 0.015591138744599284,
+              "chitchat": 0.001704454535960547,
+              "coding": 0.9042459767242876,
+              "creative": 0.0026583180489146052,
+              "factual": 0.0030306282651703805,
+              "rewrite": 0.006023449317391201
+            }
+          },
+          "difficulty": {
+            "type": "score",
+            "score": 2.9647983990421767,
+            "confidence": 0.4545134704081959,
+            "legend": {
+              "0": "Trivial: one sentence from common knowledge answers it, no reasoning needed",
+              "1": "Simple: one clear step, such as a short rewrite, a small code snippet, or a definition",
+              "2": "Moderate: a few steps of reasoning, or a medium piece of code with some design choices",
+              "3": "Hard: careful multi-step reasoning, debugging across components, or real trade-offs",
+              "4": "Expert: research-level depth, large system design, or subtle correctness where a mistake is costly"
+            },
+            "probabilities": {
+              "0": 0.009696255191350827,
+              "1": 0.04549413194724607,
+              "2": 0.22481568876544936,
+              "3": 0.41030280681978265,
+              "4": 0.309691117276171
+            }
+          },
+          "deep_reasoning": {
+            "type": "noul",
+            "noul": 0.8715665461399686
+          },
+          "sensitive": {
+            "type": "noul",
+            "noul": 0.004467373642345969
+          }
+        }
+      }
+    },
+    "b96efed9ab5516e2": {
+      "prompt": "쿠버네티스에서 특정 Pod만 간헐적으로 OOMKilled 되는데 메모리 limit은 충분해 보여. JVM 컨테이너 환경에서 원인을 어떻게 좁혀가야 하는지 단계별로 설명하고, 흔한 원인 3가지와 각각의 해결책을 비교해줘",
+      "recorded_at": "2026-12-28T14:58:18+00:00",
+      "latency_ms": 310.0051998626441,
+      "response": {
+        "model": "clef-flash",
+        "usage": {
+          "input_tokens": 751,
+          "output_tokens": 0
+        },
+        "answers": {
+          "task_type": {
+            "type": "choice",
+            "choice": "analysis",
+            "confidence": 0.565323630681904,
+            "probabilities": {
+              "agentic": 0.1434756434087723,
+              "analysis": 0.6274202548702035,
+              "chitchat": 0.00791428129407049,
+              "coding": 0.14123428758270773,
+              "creative": 0.006570786206810142,
+              "factual": 0.06498154483147056,
+              "rewrite": 0.008403201805965408
+            }
+          },
+          "difficulty": {
+            "type": "score",
+            "score": 3.1065506258566935,
+            "confidence": 0.660507609654132,
+            "legend": {
+              "0": "Trivial: one sentence from common knowledge answers it, no reasoning needed",
+              "1": "Simple: one clear step, such as a short rewrite, a small code snippet, or a definition",
+              "2": "Moderate: a few steps of reasoning, or a medium piece of code with some design choices",
+              "3": "Hard: careful multi-step reasoning, debugging across components, or real trade-offs",
+              "4": "Expert: research-level depth, large system design, or subtle correctness where a mistake is costly"
+            },
+            "probabilities": {
+              "0": 0.0067409541127574696,
+              "1": 0.009919996646208518,
+              "2": 0.1103572656484846,
+              "3": 0.6160110364566816,
+              "4": 0.25697074713586765
+            }
+          },
+          "deep_reasoning": {
+            "type": "noul",
+            "noul": 0.8368796792887826
+          },
+          "sensitive": {
+            "type": "noul",
+            "noul": 0.0036867965856283197
+          }
+        }
+      }
+    },
+    "bad9ea434b83cd45": {
+      "prompt": "What is the capital of Australia?",
+      "recorded_at": "2026-12-28T14:58:10+00:00",
+      "latency_ms": 326.5138999558985,
+      "response": {
+        "model": "clef-flash",
+        "usage": {
+          "input_tokens": 697,
+          "output_tokens": 0
+        },
+        "answers": {
+          "task_type": {
+            "type": "choice",
+            "choice": "factual",
+            "confidence": 0.9758866838471973,
+            "probabilities": {
+              "agentic": 0.003911537253277003,
+              "analysis": 0.003599487641103857,
+              "chitchat": 0.004523856489505368,
+              "coding": 0.00300212867721087,
+              "creative": 0.002754866095725597,
+              "factual": 0.9793314432975977,
+              "rewrite": 0.002876680545579611
+            }
+          },
+          "difficulty": {
+            "type": "score",
+            "score": 0.30526996568234704,
+            "confidence": 0.7456083619313776,
+            "legend": {
+              "0": "Trivial: one sentence from common knowledge answers it, no reasoning needed",
+              "1": "Simple: one clear step, such as a short rewrite, a small code snippet, or a definition",
+              "2": "Moderate: a few steps of reasoning, or a medium piece of code with some design choices",
+              "3": "Hard: careful multi-step reasoning, debugging across components, or real trade-offs",
+              "4": "Expert: research-level depth, large system design, or subtle correctness where a mistake is costly"
+            },
+            "probabilities": {
+              "0": 0.848752718738579,
+              "1": 0.07144142537499291,
+              "2": 0.031424912977947604,
+              "3": 0.02254505728246255,
+              "4": 0.025835885626017817
+            }
+          },
+          "deep_reasoning": {
+            "type": "noul",
+            "noul": 0.015752140969529017
+          },
+          "sensitive": {
+            "type": "noul",
+            "noul": 0.002950823997842907
+          }
+        }
+      }
+    },
+    "e5eac80cd174860b": {
+      "prompt": "고마워, 나중에 또 물어볼게",
+      "recorded_at": "2026-12-28T14:58:11+00:00",
+      "latency_ms": 303.7700999993831,
+      "response": {
+        "model": "clef-flash",
+        "usage": {
+          "input_tokens": 699,
+          "output_tokens": 0
+        },
+        "answers": {
+          "task_type": {
+            "type": "choice",
+            "choice": "chitchat",
+            "confidence": 0.9564834249456007,
+            "probabilities": {
+              "agentic": 0.009784179331111595,
+              "analysis": 0.0067000699678178,
+              "chitchat": 0.9627000785248007,
+              "coding": 0.0022050107527614195,
+              "creative": 0.0024151031593387224,
+              "factual": 0.012625326709984851,
+              "rewrite": 0.003570231554185075
+            }
+          },
+          "difficulty": {
+            "type": "score",
+            "score": 0.16788045443588967,
+            "confidence": 0.8600996213034253,
+            "legend": {
+              "0": "Trivial: one sentence from common knowledge answers it, no reasoning needed",
+              "1": "Simple: one clear step, such as a short rewrite, a small code snippet, or a definition",
+              "2": "Moderate: a few steps of reasoning, or a medium piece of code with some design choices",
+              "3": "Hard: careful multi-step reasoning, debugging across components, or real trade-offs",
+              "4": "Expert: research-level depth, large system design, or subtle correctness where a mistake is costly"
+            },
+            "probabilities": {
+              "0": 0.8911088557954888,
+              "1": 0.07366640856212169,
+              "2": 0.019348787329858407,
+              "3": 0.007987322036072437,
+              "4": 0.007888626276458461
+            }
+          },
+          "deep_reasoning": {
+            "type": "noul",
+            "noul": 0.012712841322699299
+          },
+          "sensitive": {
+            "type": "noul",
+            "noul": 0.004397455557823006
+          }
+        }
+      }
+    },
+    "e7f033a211368e0c": {
+      "prompt": "Prove or disprove: every connected graph with n vertices and n edges has exactly one cycle. Then extend the argument to characterize connected graphs with n+1 edges, with full rigor.",
+      "recorded_at": "2026-12-28T14:58:22+00:00",
+      "latency_ms": 319.8803002014756,
+      "response": {
+        "model": "clef-flash",
+        "usage": {
+          "input_tokens": 728,
+          "output_tokens": 0
+        },
+        "answers": {
+          "task_type": {
+            "type": "choice",
+            "choice": "analysis",
+            "confidence": 0.8824134673593046,
+            "probabilities": {
+              "agentic": 0.06705842111283991,
+              "analysis": 0.8992115434508327,
+              "chitchat": 0.0023129080322363536,
+              "coding": 0.008826960963595094,
+              "creative": 0.0033484415088650596,
+              "factual": 0.01689985352589186,
+              "rewrite": 0.0023418714057390016
+            }
+          },
+          "difficulty": {
+            "type": "score",
+            "score": 2.500406863566045,
+            "confidence": 0.33154097603656596,
+            "legend": {
+              "0": "Trivial: one sentence from common knowledge answers it, no reasoning needed",
+              "1": "Simple: one clear step, such as a short rewrite, a small code snippet, or a definition",
+              "2": "Moderate: a few steps of reasoning, or a medium piece of code with some design choices",
+              "3": "Hard: careful multi-step reasoning, debugging across components, or real trade-offs",
+              "4": "Expert: research-level depth, large system design, or subtle correctness where a mistake is costly"
+            },
+            "probabilities": {
+              "0": 0.056669748294289064,
+              "1": 0.037532486006459975,
+              "2": 0.47337282146410836,
+              "3": 0.21357104230920232,
+              "4": 0.21885390192594031
+            }
+          },
+          "deep_reasoning": {
+            "type": "noul",
+            "noul": 0.6687919911789095
+          },
+          "sensitive": {
+            "type": "noul",
+            "noul": 0.005167630574672409
+          }
+        }
+      }
+    },
+    "ee57ea91c3cbecac": {
+      "prompt": "FastAPI에서 JWT 인증 미들웨어를 구현하고, 만료된 토큰과 서명이 틀린 토큰을 각각 다르게 처리하는 예제 코드를 작성해줘",
+      "recorded_at": "2026-12-28T14:58:15+00:00",
+      "latency_ms": 301.560599822551,
+      "response": {
+        "model": "clef-flash",
+        "usage": {
+          "input_tokens": 732,
+          "output_tokens": 0
+        },
+        "answers": {
+          "task_type": {
+            "type": "choice",
+            "choice": "coding",
+            "confidence": 0.9374002635838266,
+            "probabilities": {
+              "agentic": 0.018371278294986804,
+              "analysis": 0.008729477832934436,
+              "chitchat": 0.0033532399536949763,
+              "coding": 0.9463430830718514,
+              "creative": 0.006171935698401697,
+              "factual": 0.0106807998959554,
+              "rewrite": 0.006350185252175366
+            }
+          },
+          "difficulty": {
+            "type": "score",
+            "score": 2.35119797709328,
+            "confidence": 0.5310455583351661,
+            "legend": {
+              "0": "Trivial: one sentence from common knowledge answers it, no reasoning needed",
+              "1": "Simple: one clear step, such as a short rewrite, a small code snippet, or a definition",
+              "2": "Moderate: a few steps of reasoning, or a medium piece of code with some design choices",
+              "3": "Hard: careful multi-step reasoning, debugging across components, or real trade-offs",
+              "4": "Expert: research-level depth, large system design, or subtle correctness where a mistake is costly"
+            },
+            "probabilities": {
+              "0": 0.013905657849907169,
+              "1": 0.07796236075244611,
+              "2": 0.6016731515535416,
+              "3": 0.1559460061426703,
+              "4": 0.15051282370143496
+            }
+          },
+          "deep_reasoning": {
+            "type": "noul",
+            "noul": 0.6367381532183303
+          },
+          "sensitive": {
+            "type": "noul",
+            "noul": 0.0030825761190570963
+          }
+        }
+      }
+    },
+    "fc8f3565e764ed19": {
+      "prompt": "Explain the difference between optimistic and pessimistic locking, and tell me which one fits an inventory service with rare conflicts.",
+      "recorded_at": "2026-12-28T14:58:16+00:00",
+      "latency_ms": 304.02659997344017,
+      "response": {
+        "model": "clef-flash",
+        "usage": {
+          "input_tokens": 714,
+          "output_tokens": 0
+        },
+        "answers": {
+          "task_type": {
+            "type": "choice",
+            "choice": "analysis",
+            "confidence": 0.4233522581294537,
+            "probabilities": {
+              "agentic": 0.028122955511531298,
+              "analysis": 0.5057305069681032,
+              "chitchat": 0.009352657064805963,
+              "coding": 0.24826045892770388,
+              "creative": 0.0033177548236640896,
+              "factual": 0.19905898791737536,
+              "rewrite": 0.006156678786816079
+            }
+          },
+          "difficulty": {
+            "type": "score",
+            "score": 2.246993957716186,
+            "confidence": 0.5781385739355367,
+            "legend": {
+              "0": "Trivial: one sentence from common knowledge answers it, no reasoning needed",
+              "1": "Simple: one clear step, such as a short rewrite, a small code snippet, or a definition",
+              "2": "Moderate: a few steps of reasoning, or a medium piece of code with some design choices",
+              "3": "Hard: careful multi-step reasoning, debugging across components, or real trade-offs",
+              "4": "Expert: research-level depth, large system design, or subtle correctness where a mistake is costly"
+            },
+            "probabilities": {
+              "0": 0.03418142406238857,
+              "1": 0.06125702865580769,
+              "2": 0.6745713907713822,
+              "3": 0.08336647852407184,
+              "4": 0.14662367798634968
+            }
+          },
+          "deep_reasoning": {
+            "type": "noul",
+            "noul": 0.5169522730033285
+          },
+          "sensitive": {
+            "type": "noul",
+            "noul": 0.0022909896709830788
+          }
+        }
+      }
+    },
+    "fda7f3aa6bc1347a": {
+      "prompt": "Implement a lock-free multi-producer multi-consumer queue in C++20 with bounded memory, explain the memory ordering of every atomic operation, and argue that it is linearizable and free of the ABA problem.",
+      "recorded_at": "2026-12-28T14:58:24+00:00",
+      "latency_ms": 304.80669997632504,
+      "response": {
+        "model": "clef-flash",
+        "usage": {
+          "input_tokens": 734,
+          "output_tokens": 0
+        },
+        "answers": {
+          "task_type": {
+            "type": "choice",
+            "choice": "coding",
+            "confidence": 0.7731877258561629,
+            "probabilities": {
+              "agentic": 0.11021336346075451,
+              "analysis": 0.04755532261008408,
+              "chitchat": 0.00545504126153946,
+              "coding": 0.8055894793052826,
+              "creative": 0.01069027071066522,
+              "factual": 0.012347808321882248,
+              "rewrite": 0.008148714329791881
+            }
+          },
+          "difficulty": {
+            "type": "score",
+            "score": 3.56471810669037,
+            "confidence": 0.6372650889086415,
+            "legend": {
+              "0": "Trivial: one sentence from common knowledge answers it, no reasoning needed",
+              "1": "Simple: one clear step, such as a short rewrite, a small code snippet, or a definition",
+              "2": "Moderate: a few steps of reasoning, or a medium piece of code with some design choices",
+              "3": "Hard: careful multi-step reasoning, debugging across components, or real trade-offs",
+              "4": "Expert: research-level depth, large system design, or subtle correctness where a mistake is costly"
+            },
+            "probabilities": {
+              "0": 0.004419646241999441,
+              "1": 0.01406373839977679,
+              "2": 0.08979280250524883,
+              "3": 0.19582648813180448,
+              "4": 0.6958973247211705
+            }
+          },
+          "deep_reasoning": {
+            "type": "noul",
+            "noul": 0.9040997307189713
+          },
+          "sensitive": {
+            "type": "noul",
+            "noul": 0.0030654912858566422
+          }
+        }
+      }
+    }
+  }
+}
