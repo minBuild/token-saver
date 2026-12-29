@@ -88,27 +88,31 @@ python bench/measure.py report bench/results/measured-2026-12-29-new
 고릅니다.
 
 내장 정책은 프롬프트를 판단하는 데서 시작합니다. 판단을 LLM 분류기로 하면 프롬프트마다 모델 호출이 한 번 더
-듭니다. TypeSafe의 System One 결정 모델인 [Jev](https://docs.typesafe.ai)는 이런 결정을 위해 만들어졌습니다.
-텍스트를 생성하지 않고 타입이 정해진 질문에 답합니다. 보기별 확률이 있는 선택(choice), 설명된 단계에 대한 점수(score), 예/아니오 확률(noul)을 한 요청에서 돌려줍니다.
-LiteLLM의 auto-router 벤치마크에서는 Haiku 4.5 분류기보다 5배 빠르고 비용은 4%, 라벨 일치율은
-더 높았습니다([벤더 측 벤치마크](https://docs.litellm.ai/blog/jev-auto-router-benchmark),
-프롬프트 80개이므로 참고 수준). 요금은 입력 100만 토큰당 $0.042이고, 보통 길이의 프롬프트 한
-번 분류에 0.001센트가 채 안 듭니다.
-Jev 대신 내 컴퓨터에서 도는 공개 결정 모델을 쓸 수도 있습니다. 키가 필요 없고 프롬프트가 밖으로 나가지
-않습니다([완전히 로컬로](#완전히-로컬로)).
+듭니다. System One 결정 모델은 이런 결정을 위해 만들어졌습니다. 텍스트를 생성하지 않고 타입이 정해진 질문에
+답합니다. 보기별 확률이 있는 선택(choice), 설명된 단계에 대한 점수(score), 예/아니오 확률(noul)을 한 요청에서
+돌려줍니다. 여기서는 두 가지를 쓸 수 있습니다.
+
+- **Clef-flash**: Cloudflare가 가중치를 공개한 모델이고 내 컴퓨터에서 돕니다([완전히 로컬로](#완전히-로컬로)).
+  키가 필요 없고, 호출마다 드는 비용이 없고, 판단할 때 프롬프트가 밖으로 나가지 않습니다. 아래의 분류 결과와
+  라우팅 실측은 이 모델로 했습니다.
+- **[Jev](https://docs.typesafe.ai)**: TypeSafe가 호스팅하는 모델입니다. API 키가 필요하고 프롬프트가
+  TypeSafe로 전송됩니다. 요금은 입력 100만 토큰당 $0.042이고, 벤치마크에 든 문장 하나라면 약 $0.00003입니다.
+  여기서는 재지 못했습니다. LiteLLM의 auto-router 벤치마크에서는 Haiku 4.5 분류기보다 5배 빠르고 비용은 4%,
+  라벨 일치율은 더 높았습니다([벤더 측 벤치마크](https://docs.litellm.ai/blog/jev-auto-router-benchmark),
+  프롬프트 80개이므로 참고 수준).
 
 ```mermaid
 flowchart LR
-    P[프롬프트] --> J["Jev 또는 로컬 모델 (System One)<br/>질문 4개, 호출 1번"]
+    P[프롬프트] --> J["내 컴퓨터의 Clef-flash 또는 Jev<br/>질문 4개, 호출 1번"]
     J --> S["Signals<br/>작업 유형 · 난이도 0-4<br/>깊은 추론 · 민감정보"]
     S --> R["정책 사다리<br/>default.yaml"]
     R --> D["Decision<br/>model + effort + 이유"]
     D -. 선택 .-> C["Claude<br/>output_config.effort"]
-    J -. 장애, Jev 키 없음 .-> H[오프라인 휴리스틱]
+    J -. 장애, 설정 안 됨 .-> H[오프라인 휴리스틱]
     H --> S
 ```
 
-**Jev 호출 한 번에 질문 네 개.** System One 요청 안의 질문들은 병렬로 평가되므로, 네 개를
+**호출 한 번에 질문 네 개.** System One 요청 안의 질문들은 병렬로 평가되므로, 네 개를
 물어도 지연은 하나 물을 때와 거의 같습니다.
 
 | 질문 | 타입 | 묻는 것 |
@@ -143,7 +147,7 @@ flowchart LR
 위 내용은 전부 [`src/token_saver/policies/default.yaml`](src/token_saver/policies/default.yaml)에
 있습니다. 복사해서 고친 뒤 `--policy`나 `Policy.load()`로 넘기면 되고, 오타는 즉시 오류로 잡힙니다.
 
-**장애 시에는 열린 쪽으로 실패합니다.** Jev에 닿지 않거나, 레이트 리밋에 걸리거나, 키가 없으면
+**장애 시에는 열린 쪽으로 실패합니다.** 결정 모델에 닿지 않거나, 레이트 리밋에 걸리거나, 설정돼 있지 않으면
 오프라인 휴리스틱(단어 수, 코드 표식, 영어·한국어 키워드 목록)이 같은 네 질문에 답하고, Decision에
 폴백이 일어났다는 사실이 기록됩니다. `route`와 `run`은 이유를 출력하고, `bench`는 폴백 횟수를 세어
 경고합니다. `--strict`를 주면 대신 오류를 냅니다.
@@ -167,12 +171,15 @@ claude-sonnet-5-6 @ high  (tier: simple)
 
 ```bash
 pip install git+https://github.com/minBuild/token-saver.git
-export TYPESAFE_API_KEY=...      # https://console.typesafe.ai/keys  (없으면 휴리스틱으로 라우팅)
 
 token-saver route "이 문단을 한 문장으로 요약해줘: ..."
 token-saver route - < prompt.txt --json
 token-saver policy
 ```
+
+옵션과 키 없이 쓰면 오프라인 휴리스틱이 판단합니다. 결정 모델에 맡기려면 Clef-flash를 내 컴퓨터에서
+돌리거나([완전히 로컬로](#완전히-로컬로)), `TYPESAFE_API_KEY`([TypeSafe 콘솔](https://console.typesafe.ai/keys))를
+넣어 Jev를 씁니다.
 
 프롬프트를 *실행*까지 맡기려면 선택 의존성인 Anthropic SDK를 설치합니다. 답은 stdout으로,
 라우팅과 사용량 메모는 stderr로 나가므로 파이프에 그대로 물릴 수 있습니다.
@@ -181,10 +188,11 @@ token-saver policy
 pip install "token-saver[claude] @ git+https://github.com/minBuild/token-saver.git"
 export ANTHROPIC_API_KEY=...
 
-token-saver run "낙관적 잠금과 비관적 잠금의 차이를 설명해줘"
-# [token-saver] claude-sonnet-5-6 @ xhigh  (tier: moderate, classifier: jev)
+token-saver run "Explain the difference between optimistic and pessimistic locking" \
+  --classifier system-one --base-url http://localhost:11434 --model clef-flash
+# [token-saver] claude-sonnet-5-6 @ xhigh  (tier: moderate, classifier: clef-flash)
 # ...답이 스트리밍으로 출력...
-# [token-saver] answered by claude-sonnet-5-6  in 231 / out 612 tokens  cost $0.0066
+# [token-saver] answered by <모델>  in <n> / out <n> tokens  cost $<n>
 ```
 
 ### 완전히 로컬로
@@ -220,10 +228,11 @@ decision.signals.task_type_probabilities          # {'rewrite': 0.91, 'factual':
 
 ```python
 from token_saver import Policy, Router
-from token_saver.classifiers import JevClassifier
+from token_saver.classifiers import SystemOneClassifier
 from token_saver.executor import ClaudeExecutor
 
-router = Router(JevClassifier(model="jev-1.13.0"), Policy.load("my-policy.yaml"))
+classifier = SystemOneClassifier(base_url="http://localhost:11434", model="clef-flash")
+router = Router(classifier, Policy.load("my-policy.yaml"))
 decision = router.route(prompt)
 
 result = ClaudeExecutor(system="짧게 답해.").run(prompt, decision, on_text=print)
@@ -251,8 +260,7 @@ token-saver bench --classifier heuristic --output-tokens measured-2026-12-29    
 
 ### 실측: 라벨과 같은 티어를 고르는가
 
-휴리스틱은 오프라인 폴백일 뿐입니다. Clef-flash는 Jev와 같은 System One 질문에 답하는 공개
-결정 모델이고, RTX 4070 12GB에서 Ollama로 로컬 실행했습니다
+휴리스틱은 오프라인 폴백일 뿐입니다. Clef-flash는 RTX 4070 12GB에서 Ollama로 로컬 실행했습니다
 ([휴리스틱 리포트](bench/results/heuristic.md), [clef-flash 리포트](bench/results/clef-flash.md),
 [clef-flash 원답](bench/fixtures/clef-flash.json)).
 
@@ -409,7 +417,7 @@ Sonnet의 판정으로는 1개였습니다. 전부 Sonnet으로 보내는 것보
 
 ## 설계 메모
 
-- **confidence는 두 번째 결정 축입니다.** Jev는 확률 분포를 돌려주고 `confidence`는 그 분포가
+- **confidence는 두 번째 결정 축입니다.** 결정 모델은 확률 분포를 돌려주고 `confidence`는 그 분포가
   얼마나 뾰족한지를 요약합니다. 정책은 이를 두 번 씁니다. 난이도 confidence가 낮으면 올리고,
   작업 유형 confidence가 낮으면 유형별 바닥·천장을 끕니다. TypeSafe의
   [confidence-gated routing](https://docs.typesafe.ai/patterns/confidence-routing) 패턴을 따랐습니다.
@@ -419,13 +427,13 @@ Sonnet의 판정으로는 1개였습니다. 전부 Sonnet으로 보내는 것보
   것만 압니다. `--policy`에는 파일이나 내장 정책 이름을 넣습니다. 임계값을 튜닝한 뒤에는 `jev-latest`
   대신 `jev-1.13.0`처럼 버전을 고정하세요. 별칭은 움직입니다.
 - **비용은 정직하거나 없습니다.** 모르는 모델은 추측값 대신 가격 없음으로 처리합니다.
-- **테스트는 네트워크를 전혀 쓰지 않습니다.** Jev는 실제 SDK 클라이언트에 `httpx2.MockTransport`를
-  꽂아 검증하고, Claude는 가짜 클라이언트로 검증합니다.
+- **테스트는 네트워크를 전혀 쓰지 않습니다.** 결정 모델 분류기 둘은 실제 SDK 클라이언트에
+  `httpx2.MockTransport`를 꽂아 검증하고, Claude는 가짜 클라이언트로 검증합니다.
 
 ## 한계
 
-- Jev의 주 학습 언어는 영어이고 CJK는 정확도가 낮습니다. 그래서 50개 중 18개를 한국어로 두었습니다.
-  Jev의 한국어 라우팅을 믿기 전에 실제 수치를 먼저 기록하세요. clef-flash는 18개 중 16개를 맞혔습니다.
+- 영어가 아닌 문장도 판단하는지 보려고 50개 중 18개를 한국어로 두었습니다. Clef-flash는 18개 중 16개를
+  맞혔습니다. Jev는 여기서 재지 못했으니, Jev의 한국어 라우팅을 믿기 전에 직접 수치를 기록하세요.
 - 낮은 확신 규칙은 그 문장만으로 뜻이 통하는 프롬프트에 맞고, 세션 중간의 프롬프트에는 맞지 않습니다.
   세션 프롬프트 1,335개 중 49%에서 발동했지만 라벨링된 50개에서는 2개뿐이었습니다. 규칙을 끄면 세션
   프롬프트의 뒤쪽 절반에서 실제 비용과의 상관이 0.07에서 0.25로 올랐습니다. 대신 라벨링된 세트에서는
